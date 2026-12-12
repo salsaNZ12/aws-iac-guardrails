@@ -3,8 +3,8 @@
 A small library of reusable Terraform modules for AWS, plus policy-as-code guardrails that check a
 configuration **before** it is applied.
 
-> **Status: early.** This is the scaffold (stage 1). No module or policy exists yet. The roadmap
-> boxes below are checked only when the work exists and has been run.
+> **Status: early.** The scaffold and the first two modules (network, security-group) exist. No policy
+> exists yet. The roadmap boxes below are checked only when the work exists and has been run.
 
 ## Why this exists
 
@@ -51,7 +51,7 @@ docs/        SOP, policy-check playbook, tool comparison, ADRs
 ## Roadmap
 
 - [x] 1. Repository scaffold, README, LICENSE, ADR for tool choices
-- [ ] 2. Modules: network and security-group
+- [x] 2. Modules: network and security-group
 - [ ] 3. Modules: RDS, S3 and ECS
 - [ ] 4. Checkov and Conftest rules, with `violations/` examples that must be rejected
 - [ ] 5. CI, with scan results shown in the GitHub Security tab
@@ -82,6 +82,12 @@ python -m venv .venv
 docker run --rm openpolicyagent/conftest --version
 ```
 
+Check that the modules are formatted and valid (no AWS account needed):
+
+```
+.\scripts\validate.ps1
+```
+
 Checkov runs from the virtual environment. Conftest runs from its official Docker image, because
 it has no package in winget. Terraform 1.17.2 was used while writing this.
 
@@ -96,7 +102,8 @@ it has no package in winget. Terraform 1.17.2 was used while writing this.
 
 ## Known limitations
 
-- Nothing is implemented yet beyond the scaffold.
+- Only the network and security-group modules exist so far, and they are validated with
+  `terraform validate` only: they have not been applied to a real AWS account.
 - AWS only. Multi-cloud is out of scope.
 - No CI yet (planned for stage 5).
 - Not tested against real AWS yet.
