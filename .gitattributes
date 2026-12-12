@@ -1,0 +1,2 @@
+# Keep line endings as LF in the repository and on checkout, so Windows and Linux agree.
+* text=auto eol=lf

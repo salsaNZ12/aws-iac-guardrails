@@ -1,0 +1,106 @@
+# aws-iac-guardrails
+
+A small library of reusable Terraform modules for AWS, plus policy-as-code guardrails that check a
+configuration **before** it is applied.
+
+> **Status: early.** This is the scaffold (stage 1). No module or policy exists yet. The roadmap
+> boxes below are checked only when the work exists and has been run.
+
+## Why this exists
+
+When infrastructure is built by hand or with one-off commands, every environment ends up a little
+different. That makes troubleshooting slower and lets security mistakes (an open storage bucket,
+an unencrypted database, a resource nobody owns) live until an incident or an audit finds them.
+
+This project explores a simple answer:
+
+1. **Standard modules** with safe defaults, so an environment is assembled from known parts.
+2. **Policy checks before apply**, so a mistake is rejected when it is written, not after it runs.
+3. **Written procedures** (SOP and playbook) so someone else can repeat the work.
+
+It is a personal learning and portfolio project. It is not a product, and it makes no claim
+about production readiness.
+
+## Intended workflow
+
+```mermaid
+flowchart LR
+  A[Write or call a module] --> B[terraform plan]
+  B --> C{Policy check}
+  C -- pass --> D[terraform apply]
+  C -- fail --> E[Fix the configuration]
+  E --> A
+```
+
+Planned checks (examples for the first version):
+
+- An S3 bucket must not be public.
+- An RDS instance must be encrypted.
+- Every resource must carry an `Owner` tag.
+
+## Planned layout
+
+```
+modules/     reusable Terraform modules (network, security-group, rds-postgres, s3-bucket, ecs-service)
+policies/    Checkov and Conftest (Rego) rules
+examples/    dummy-env (must pass) and violations (must be rejected)
+scripts/     one command for fmt, validate, plan and policy check
+docs/        SOP, policy-check playbook, tool comparison, ADRs
+```
+
+## Roadmap
+
+- [x] 1. Repository scaffold, README, LICENSE, ADR for tool choices
+- [ ] 2. Modules: network and security-group
+- [ ] 3. Modules: RDS, S3 and ECS
+- [ ] 4. Checkov and Conftest rules, with `violations/` examples that must be rejected
+- [ ] 5. CI, with scan results shown in the GitHub Security tab
+- [ ] 6. SOP, playbook, tool comparison report, and measuring `dummy-env`
+
+After the first version: policy exceptions that expire, module tests that need no AWS account,
+a comparison of static scanning against plan scanning, and a small scorecard page.
+
+## Tools
+
+| Purpose | Tool |
+|---|---|
+| Infrastructure as code | Terraform (OpenTofu compatibility is a later question, see ADR-0001) |
+| Policy check on `.tf` files | [Checkov](https://www.checkov.io/) |
+| Policy check on the plan | [Conftest](https://www.conftest.dev/) (Open Policy Agent, Rego) |
+
+Everything is open source. The reasons and the alternatives are in
+[ADR-0001](docs/adr/0001-tool-choices.md).
+
+## Set up on Windows (PowerShell)
+
+Needs Git, Terraform, Python 3.11 or newer, and Docker Desktop.
+
+```
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements-dev.txt
+.\.venv\Scripts\python -m checkov.main --version
+docker run --rm openpolicyagent/conftest --version
+```
+
+Checkov runs from the virtual environment. Conftest runs from its official Docker image, because
+it has no package in winget. Terraform 1.17.2 was used while writing this.
+
+## Cost and safety
+
+- Writing modules and running policy checks on `.tf` files needs no AWS account and costs nothing.
+- Running `terraform apply` creates real resources that are billed by the hour. Nothing in this
+  repository applies anything yet. When that is added, the rule will be: apply, verify, destroy in
+  the same session.
+- Never commit `*.tfstate`, `*.tfvars`, `.env` or any access key. The `.gitignore` blocks the usual
+  files, but it does not replace care.
+
+## Known limitations
+
+- Nothing is implemented yet beyond the scaffold.
+- AWS only. Multi-cloud is out of scope.
+- No CI yet (planned for stage 5).
+- Not tested against real AWS yet.
+
+## License
+
+[MIT](LICENSE)

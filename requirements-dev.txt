@@ -1,0 +1,2 @@
+# Tools used by the policy checks. Pinned so results can be repeated.
+checkov==3.4.14
