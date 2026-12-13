@@ -16,6 +16,10 @@ to a tag was exposed.
    `scripts/validate.ps1 -Check`, `scripts/policy-check.ps1` and `scripts/plan-check.ps1`. PowerShell
    is preinstalled on GitHub's Ubuntu runners, so the same files run on Windows and Linux. `-Check`
    makes formatting a failure in CI instead of silently rewriting files.
+   Scripts end with an explicit `exit 0`: the `shell: pwsh` step of GitHub Actions exits with the
+   exit code of the last external command, and the last command of a check is a violation example
+   that is supposed to fail (found on the first CI run, when both scripts printed success and
+   still failed the job).
 2. **Three jobs, in parallel:** `Terraform validate`, `Checkov policy check`, `Conftest plan check`.
    They are independent, so one failure does not hide the others. These job names are the ones
    the branch ruleset should require.

@@ -81,3 +81,6 @@ if ($problems -gt 0) {
     exit 1
 }
 Write-Host 'All policy checks behave as expected.'
+# End with an explicit success code. The last command above is a violation example that is
+# supposed to fail, and CI (shell: pwsh) would otherwise exit with that command's exit code.
+exit 0
