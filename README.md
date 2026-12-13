@@ -102,6 +102,11 @@ example in `examples/violations` must be rejected:
 Checkov runs from the virtual environment. Conftest runs from its official Docker image, because
 it has no package in winget. Terraform 1.17.2 was used while writing this.
 
+## Documentation
+
+- [SOP](docs/sop.md): how to add a module, add a rule to the Checkov baseline, and update CI dependencies.
+- [Policy-check playbook](docs/playbook-policy-check.md): what to do when a check is red.
+
 ## Cost and safety
 
 - Writing modules and running policy checks on `.tf` files needs no AWS account and costs nothing.
