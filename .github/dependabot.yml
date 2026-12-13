@@ -1,0 +1,16 @@
+# Keeps the pinned GitHub Actions (full commit SHAs) and the pinned Checkov version up to date.
+# Each update arrives as a pull request, so CI runs on it before anything is merged.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "chore(ci)"
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "chore(deps)"

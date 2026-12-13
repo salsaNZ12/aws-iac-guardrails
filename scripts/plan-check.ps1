@@ -66,8 +66,11 @@ function New-PlanJson([string]$Directory, [string]$Name) {
     }
 }
 
+# Conftest v0.71.1, pinned by digest so the same image runs on every machine and in CI.
+$conftestImage = 'openpolicyagent/conftest@sha256:0e77cdf7c1fcde035f3c579e4aaa6664ee2a8be5777eaa9af9f520cdd02280c0'
+
 function Invoke-Conftest([string[]]$ConftestArguments) {
-    $dockerArguments = @('run', '--rm', '-v', "${root}:/project", 'openpolicyagent/conftest') + $ConftestArguments
+    $dockerArguments = @('run', '--rm', '-v', "${root}:/project", $conftestImage) + $ConftestArguments
     return Invoke-Native 'docker' $dockerArguments
 }
 

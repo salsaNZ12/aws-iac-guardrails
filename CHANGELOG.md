@@ -26,3 +26,11 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - `examples/violations/missing-owner-tag`.
 - Module `network`: optional `availability_zones` input, so a plan can run without AWS access.
 - ADR-0005: the Owner tag rule runs on the plan, with Conftest.
+- GitHub Actions workflow `.github/workflows/ci.yml`: Terraform validate, Checkov policy check and Conftest plan check, with Checkov scan results uploaded to the Security tab.
+- `.github/dependabot.yml`: weekly updates for pinned GitHub Actions and Checkov.
+- ADR-0006: CI runs the same scripts as the laptop, with pinned actions and no AWS access.
+
+### Changed
+- `scripts/validate.ps1`: new `-Check` switch (fails on unformatted files instead of rewriting them), and tool errors are printed.
+- `scripts/policy-check.ps1`: finds the virtual environment's Python on Windows and on Linux.
+- `scripts/plan-check.ps1`: the Conftest image is pinned by digest.

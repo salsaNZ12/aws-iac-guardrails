@@ -6,7 +6,9 @@
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+# The virtual environment keeps python in Scripts\ on Windows and in bin/ on Linux (CI).
 $python = Join-Path $root '.venv\Scripts\python.exe'
+if (-not (Test-Path $python)) { $python = Join-Path $root '.venv/bin/python' }
 $config = Join-Path $root 'policies\checkov\baseline.yaml'
 
 if (-not (Test-Path $python)) {

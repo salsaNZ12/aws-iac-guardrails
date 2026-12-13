@@ -1,0 +1,108 @@
+# CI for aws-iac-guardrails. Every job runs the same script a person runs on their own machine
+# (scripts/*.ps1, PowerShell is preinstalled on GitHub's Ubuntu runners), so CI and local results
+# cannot drift apart. No job uses AWS credentials and nothing is applied. See ADR-0006.
+#
+# Actions are pinned to a full commit SHA, not a tag, because tags can be moved. The version
+# is in the comment. Dependabot proposes updates (.github/dependabot.yml).
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TERRAFORM_VERSION: "1.17.2"
+
+jobs:
+  validate:
+    name: Terraform validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+
+      - name: Check formatting and validate every module
+        shell: pwsh
+        run: ./scripts/validate.ps1 -Check
+
+  checkov:
+    name: Checkov policy check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write # to upload scan results to the Security tab
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install Checkov (version pinned in requirements-dev.txt)
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements-dev.txt
+
+      - name: Baseline check (dummy-env must pass, violations must be rejected)
+        shell: pwsh
+        run: ./scripts/policy-check.ps1
+
+      # Full scan of the modules with every Checkov check, not only the baseline. It never fails
+      # the build (--soft-fail). It fills the Security tab with the hardening backlog.
+      - name: Full scan for the Security tab
+        if: ${{ !cancelled() }}
+        run: >
+          .venv/bin/python -m checkov.main -d modules --framework terraform
+          --soft-fail -o sarif --output-file-path checkov-results
+
+      # Pull requests from forks get a read-only token and cannot upload.
+      - name: Upload scan results
+        if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: checkov-results
+          category: checkov
+
+  plan-check:
+    name: Conftest plan check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+
+      # Plans run offline with mock credentials (see ADR-0005). Docker is preinstalled on the runner.
+      - name: Rego tests, then plan and check the Owner tag rule
+        shell: pwsh
+        run: ./scripts/plan-check.ps1

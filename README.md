@@ -1,5 +1,7 @@
 # aws-iac-guardrails
 
+[![CI](https://github.com/salsaNZ12/aws-iac-guardrails/actions/workflows/ci.yml/badge.svg)](https://github.com/salsaNZ12/aws-iac-guardrails/actions/workflows/ci.yml)
+
 A small library of reusable Terraform modules for AWS, plus policy-as-code guardrails that check a
 configuration **before** it is applied.
 
@@ -85,7 +87,8 @@ docker run --rm openpolicyagent/conftest --version
 Check that the modules and the example environment are formatted and valid (no AWS account needed):
 
 ```
-.\scripts\validate.ps1
+.\scripts\validate.ps1          # formats the files
+.\scripts\validate.ps1 -Check   # only reports unformatted files (what CI runs)
 ```
 
 Run the policy checks (no AWS account needed). The example environment must pass, and every
