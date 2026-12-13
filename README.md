@@ -106,6 +106,7 @@ it has no package in winget. Terraform 1.17.2 was used while writing this.
 
 - [SOP](docs/sop.md): how to add a module, add a rule to the Checkov baseline, and update CI dependencies.
 - [Policy-check playbook](docs/playbook-policy-check.md): what to do when a check is red.
+- [Checkov vs Conftest](docs/tool-comparison.md): what each tool saw in this repository, measured.
 
 ## Cost and safety
 

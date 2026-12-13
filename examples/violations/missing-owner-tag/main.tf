@@ -1,5 +1,7 @@
 # VIOLATION on purpose: a bucket with no Owner tag, and no default_tags to fill the gap.
-# The Checkov baseline cannot see this one. The Conftest rule on the plan must reject it.
+# The Conftest rule on the plan must reject it, for the missing tag.
+# The Checkov baseline also rejects this file, but for another reason (CKV2_AWS_6, no public
+# access block): the baseline has no tag rule. See docs/tool-comparison.md.
 # Never apply it.
 
 terraform {

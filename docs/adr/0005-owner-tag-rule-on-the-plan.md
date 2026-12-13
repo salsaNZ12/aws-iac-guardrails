@@ -5,8 +5,10 @@ Status: accepted
 ## Context
 
 The rule is "every resource has an Owner tag". Tags in this repository are built inside modules
-with `merge()`, from inputs. A tool that reads the `.tf` files cannot reliably compute them. The
-Terraform plan, in JSON form, already contains the final tags of every resource (`tags_all`).
+with `merge()`, from inputs. A tool that reads the `.tf` files sees module code with its
+variables unresolved, not the values a caller passes in (measured in
+[docs/tool-comparison.md](../tool-comparison.md)). The Terraform plan, in JSON form, already
+contains the final tags of every resource (`tags_all`).
 
 ## Decision
 
@@ -30,8 +32,12 @@ Terraform plan, in JSON form, already contains the final tags of every resource 
 
 ## Alternatives considered
 
-- **A custom Checkov policy for the tag.** It works for resources with literal tags, but cannot
-  see through `merge()` in a module. It would fail on correct code or pass wrong code.
+- **A custom Checkov policy for the tag.** Tested in stage 6b: Checkov 3.4.14 can check
+  `tags.Owner`, also in a module that builds its tags with `merge()`. It was not chosen because it
+  checks module code, not what a caller passes: scanning the folder that calls the modules reported
+  no resources, so a caller that passes an empty owner is not seen. The first version of this ADR
+  said Checkov "cannot see through `merge()`"; that was not supported by the test, and is corrected
+  here.
 - **Conftest on the `.tf` files** (HCL parser). Same limit: nothing is computed.
 - **terraform-compliance, or tfsec/Trivy for tags.** Also valid. Conftest was chosen because the
   rules are plain Rego that can be unit-tested, and it is vendor-neutral.
