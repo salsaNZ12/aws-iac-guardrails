@@ -6,7 +6,9 @@
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+# The virtual environment keeps python in Scripts\ on Windows and in bin/ on Linux (CI).
 $python = Join-Path $root '.venv\Scripts\python.exe'
+if (-not (Test-Path $python)) { $python = Join-Path $root '.venv/bin/python' }
 $config = Join-Path $root 'policies\checkov\baseline.yaml'
 
 if (-not (Test-Path $python)) {
@@ -79,3 +81,6 @@ if ($problems -gt 0) {
     exit 1
 }
 Write-Host 'All policy checks behave as expected.'
+# End with an explicit success code. The last command above is a violation example that is
+# supposed to fail, and CI (shell: pwsh) would otherwise exit with that command's exit code.
+exit 0
