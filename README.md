@@ -4,7 +4,7 @@ A small library of reusable Terraform modules for AWS, plus policy-as-code guard
 configuration **before** it is applied.
 
 > **Status: early.** The scaffold and the five modules (network, security-group, rds-postgres, s3-bucket,
-> ecs-service) exist. No policy exists yet. The roadmap boxes below are checked only when the work exists and has been run.
+> ecs-service) exist, with a first Checkov policy baseline. The Conftest rule is not written yet. The roadmap boxes below are checked only when the work exists and has been run.
 
 ## Why this exists
 
@@ -54,6 +54,7 @@ docs/        SOP, policy-check playbook, tool comparison, ADRs
 - [x] 2. Modules: network and security-group
 - [x] 3. Modules: RDS, S3 and ECS
 - [ ] 4. Checkov and Conftest rules, with `violations/` examples that must be rejected
+  (4a, the Checkov baseline, is in this repository; 4b, the Conftest rule, is next)
 - [ ] 5. CI, with scan results shown in the GitHub Security tab
 - [ ] 6. SOP, playbook, tool comparison report, and measuring `dummy-env`
 
@@ -82,10 +83,17 @@ python -m venv .venv
 docker run --rm openpolicyagent/conftest --version
 ```
 
-Check that the modules are formatted and valid (no AWS account needed):
+Check that the modules and the example environment are formatted and valid (no AWS account needed):
 
 ```
 .\scripts\validate.ps1
+```
+
+Run the policy checks (no AWS account needed). The example environment must pass, and every
+example in `examples/violations` must be rejected:
+
+```
+.\scripts\policy-check.ps1
 ```
 
 Checkov runs from the virtual environment. Conftest runs from its official Docker image, because
@@ -102,7 +110,9 @@ it has no package in winget. Terraform 1.17.2 was used while writing this.
 
 ## Known limitations
 
-- The five modules are checked with `terraform validate` only. They have not been planned or
+- The policy baseline is small on purpose (S3 not public, RDS encrypted and private, security group
+  basics). Everything else Checkov knows is a backlog, not enforced.
+- The five modules are checked with `terraform validate` and the policy baseline only. They have not been planned or
   applied against a real AWS account.
 - AWS only. Multi-cloud is out of scope.
 - No CI yet (planned for stage 5).

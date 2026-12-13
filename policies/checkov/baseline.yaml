@@ -1,0 +1,28 @@
+# The policy baseline for this repository, as a list of Checkov checks that must pass.
+# Run from the repository root (scripts/policy-check.ps1 does that).
+#
+# This is an allowlist on purpose: only the rules below decide pass or fail. Everything else
+# Checkov knows is a hardening backlog, visible with a full scan but not enforced yet.
+# See docs/adr/0004-policy-baseline.md.
+
+framework:
+  - terraform
+
+download-external-modules: false
+
+check:
+  # S3 buckets must not be public
+  - CKV2_AWS_6 # a public access block exists
+  - CKV_AWS_53 # block public ACLs
+  - CKV_AWS_54 # block public policies
+  - CKV_AWS_55 # ignore public ACLs
+  - CKV_AWS_56 # restrict public buckets
+
+  # RDS must be encrypted and private
+  - CKV_AWS_16 # storage is encrypted
+  - CKV_AWS_17 # not publicly accessible
+
+  # Security groups
+  - CKV_AWS_23 # every group and rule has a description
+  - CKV_AWS_24 # no SSH (22) open to 0.0.0.0/0
+  - CKV_AWS_25 # no RDP (3389) open to 0.0.0.0/0

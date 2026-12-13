@@ -16,3 +16,8 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - Module `s3-bucket`: all public access blocked, encrypted, TLS required, versioning on by default.
 - Module `ecs-service`: Fargate service that rejects the `latest` tag, with a read-only root filesystem and a least-privilege execution role.
 - ADR-0003: defaults for the database, bucket and service modules.
+- Checkov policy baseline (`policies/checkov/baseline.yaml`): S3 not public, RDS encrypted and private, security group basics.
+- `examples/dummy-env` (must pass) and `examples/violations` (must be rejected), with `expected-checks.txt` per violation.
+- `scripts/policy-check.ps1`: runs the baseline against the example and the violations.
+- `scripts/validate.ps1` also validates `examples/dummy-env`.
+- ADR-0004: the policy baseline is a short allowlist.

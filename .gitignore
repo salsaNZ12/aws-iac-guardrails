@@ -8,7 +8,7 @@
 tfplan*
 crash.log
 crash.*.log
-modules/**/.terraform.lock.hcl
+**/.terraform.lock.hcl
 override.tf
 override.tf.json
 *_override.tf

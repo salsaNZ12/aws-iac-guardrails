@@ -1,4 +1,4 @@
-# Formats the Terraform files, then runs `terraform validate` in every module.
+# Formats the Terraform files, then runs `terraform validate` in every module and in examples/dummy-env.
 # Needs no AWS account. Run from anywhere:  .\scripts\validate.ps1
 
 $ErrorActionPreference = 'Stop'
@@ -10,7 +10,8 @@ try {
     terraform fmt -recursive
     if ($LASTEXITCODE -ne 0) { throw 'terraform fmt failed' }
 
-    foreach ($dir in Get-ChildItem -Path (Join-Path $root 'modules') -Directory) {
+    $targets = @(Get-ChildItem -Path (Join-Path $root 'modules') -Directory) + @(Get-Item (Join-Path $root 'examples\dummy-env'))
+    foreach ($dir in $targets) {
         Write-Host "== validate: $($dir.Name) =="
         Push-Location $dir.FullName
         try {
