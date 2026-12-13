@@ -44,6 +44,17 @@ variable "az_count" {
   }
 }
 
+variable "availability_zones" {
+  description = "Availability zone names to use, for example [\"ap-southeast-2a\", \"ap-southeast-2b\"]. Null picks the first az_count zones of the region. Naming them makes a plan repeatable and lets it run without access to AWS."
+  type        = list(string)
+  default     = null
+
+  validation {
+    condition     = var.availability_zones == null || length(var.availability_zones) == var.az_count
+    error_message = "availability_zones must have exactly az_count entries."
+  }
+}
+
 variable "tags" {
   description = "Extra tags for every resource. Owner and ManagedBy are always added."
   type        = map(string)

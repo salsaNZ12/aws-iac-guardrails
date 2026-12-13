@@ -11,9 +11,20 @@
 | RDS is encrypted and private | `CKV_AWS_16`, `CKV_AWS_17` |
 | Security groups | `CKV_AWS_23` (descriptions), `CKV_AWS_24` (no open SSH), `CKV_AWS_25` (no open RDP) |
 
-Coming in stage 4b: a Conftest (Rego) rule that every resource in the plan has an `Owner` tag.
+## Conftest rule: the Owner tag
 
-## How the rules are tested
+`conftest/owner_tag.rego` checks the JSON of a Terraform plan: every resource that can carry tags
+must have a non-empty `Owner`. It is not a Checkov rule because tags are built inside modules and
+only the plan has them computed. See [ADR-0005](../docs/adr/0005-owner-tag-rule-on-the-plan.md).
+
+```
+.\scripts\plan-check.ps1
+```
+
+This needs Terraform and Docker, no AWS account. It runs the Rego unit tests, plans
+`examples/dummy-env` (must pass) and plans `examples/violations/missing-owner-tag` (must be rejected).
+
+## How the Checkov rules are tested
 
 ```
 .\scripts\policy-check.ps1

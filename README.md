@@ -4,7 +4,7 @@ A small library of reusable Terraform modules for AWS, plus policy-as-code guard
 configuration **before** it is applied.
 
 > **Status: early.** The scaffold and the five modules (network, security-group, rds-postgres, s3-bucket,
-> ecs-service) exist, with a first Checkov policy baseline. The Conftest rule is not written yet. The roadmap boxes below are checked only when the work exists and has been run.
+> ecs-service) exist, with a Checkov baseline and a Conftest rule for the Owner tag. The roadmap boxes below are checked only when the work exists and has been run.
 
 ## Why this exists
 
@@ -53,8 +53,7 @@ docs/        SOP, policy-check playbook, tool comparison, ADRs
 - [x] 1. Repository scaffold, README, LICENSE, ADR for tool choices
 - [x] 2. Modules: network and security-group
 - [x] 3. Modules: RDS, S3 and ECS
-- [ ] 4. Checkov and Conftest rules, with `violations/` examples that must be rejected
-  (4a, the Checkov baseline, is in this repository; 4b, the Conftest rule, is next)
+- [x] 4. Checkov and Conftest rules, with `violations/` examples that must be rejected
 - [ ] 5. CI, with scan results shown in the GitHub Security tab
 - [ ] 6. SOP, playbook, tool comparison report, and measuring `dummy-env`
 
@@ -93,7 +92,8 @@ Run the policy checks (no AWS account needed). The example environment must pass
 example in `examples/violations` must be rejected:
 
 ```
-.\scripts\policy-check.ps1
+.\scripts\policy-check.ps1   # Checkov baseline, reads the files
+.\scripts\plan-check.ps1     # Conftest Owner tag rule, reads an offline plan (needs Docker)
 ```
 
 Checkov runs from the virtual environment. Conftest runs from its official Docker image, because

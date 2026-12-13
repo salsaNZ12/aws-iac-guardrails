@@ -13,22 +13,18 @@ terraform {
   }
 }
 
+# No default_tags here on purpose: the Owner tag must come from the modules themselves, so the
+# plan check in policies/conftest really tests them.
 provider "aws" {
   region = "ap-southeast-2"
-
-  default_tags {
-    tags = {
-      Owner     = "platform-team"
-      ManagedBy = "terraform"
-    }
-  }
 }
 
 module "network" {
   source = "../../modules/network"
 
-  name  = "dummy"
-  owner = "platform-team"
+  name               = "dummy"
+  owner              = "platform-team"
+  availability_zones = ["ap-southeast-2a", "ap-southeast-2b"]
 }
 
 module "api_sg" {

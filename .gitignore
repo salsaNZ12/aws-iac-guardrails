@@ -32,3 +32,6 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Plans and their JSON, made by scripts/plan-check.ps1
+.plan/

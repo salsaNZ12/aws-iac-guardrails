@@ -21,3 +21,8 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - `scripts/policy-check.ps1`: runs the baseline against the example and the violations.
 - `scripts/validate.ps1` also validates `examples/dummy-env`.
 - ADR-0004: the policy baseline is a short allowlist.
+- Conftest rule `policies/conftest/owner_tag.rego`: every taggable resource in a plan has an Owner tag, with Rego unit tests.
+- `scripts/plan-check.ps1`: plans the example environment and the violation offline and checks the rule.
+- `examples/violations/missing-owner-tag`.
+- Module `network`: optional `availability_zones` input, so a plan can run without AWS access.
+- ADR-0005: the Owner tag rule runs on the plan, with Conftest.

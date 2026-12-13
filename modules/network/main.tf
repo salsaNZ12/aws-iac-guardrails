@@ -6,11 +6,13 @@
 # - The default security group of the VPC has no rules, so nothing can use it by accident.
 
 data "aws_availability_zones" "available" {
+  count = var.availability_zones == null ? 1 : 0
+
   state = "available"
 }
 
 locals {
-  azs  = slice(data.aws_availability_zones.available.names, 0, var.az_count)
+  azs  = var.availability_zones != null ? var.availability_zones : slice(data.aws_availability_zones.available[0].names, 0, var.az_count)
   tags = merge(var.tags, { Owner = var.owner, ManagedBy = "terraform" })
 }
 

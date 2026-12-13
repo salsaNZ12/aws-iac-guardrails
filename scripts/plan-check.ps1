@@ -1,0 +1,124 @@
+# Checks the Owner tag rule (policies/conftest) on real Terraform plans, with no AWS account:
+#   - the Rego rule's own unit tests must pass
+#   - the plan of examples/dummy-env must pass
+#   - the plan of every folder in examples/violations that has an expected-messages.txt must be
+#     rejected, with those messages
+#
+# To plan without AWS, a temporary offline_override.tf gives the provider mock credentials and
+# turns off its checks for the duration of the run, then it is deleted. Nothing real is contacted.
+# Needs Terraform and Docker Desktop. Run from anywhere:  .\scripts\plan-check.ps1
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$planDir = Join-Path $root '.plan'
+New-Item -ItemType Directory -Force $planDir | Out-Null
+
+if (-not $env:TF_PLUGIN_CACHE_DIR) {
+    $env:TF_PLUGIN_CACHE_DIR = Join-Path $HOME '.terraform.d\plugin-cache'
+}
+New-Item -ItemType Directory -Force $env:TF_PLUGIN_CACHE_DIR | Out-Null
+
+$offline = @'
+provider "aws" {
+  access_key                  = "mock"
+  secret_key                  = "mock"
+  skip_credentials_validation = true
+  skip_requesting_account_id  = true
+  skip_metadata_api_check     = true
+  skip_region_validation      = true
+}
+'@
+
+# Runs a program, never throws on its error output, and returns the exit code and all output.
+function Invoke-Native([string]$File, [string[]]$Arguments) {
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $lines = & $File @Arguments 2>&1 | ForEach-Object { "$_" }
+        return [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = ($lines -join "`n") }
+    }
+    finally {
+        $ErrorActionPreference = $previous
+    }
+}
+
+function New-PlanJson([string]$Directory, [string]$Name) {
+    $override = Join-Path $Directory 'offline_override.tf'
+    Set-Content -Path $override -Value $offline -Encoding ascii
+    Push-Location $Directory
+    try {
+        $r = Invoke-Native 'terraform' @('init', '-backend=false', '-input=false', '-no-color')
+        if ($r.ExitCode -ne 0) { throw "terraform init failed in $Directory`n$($r.Output)" }
+
+        $planFile = Join-Path $planDir "$Name.tfplan"
+        $r = Invoke-Native 'terraform' @('plan', '-input=false', '-lock=false', '-refresh=false', '-no-color', "-out=$planFile")
+        if ($r.ExitCode -ne 0) { throw "terraform plan failed in $Directory`n$($r.Output)" }
+
+        $r = Invoke-Native 'terraform' @('show', '-json', $planFile)
+        if ($r.ExitCode -ne 0) { throw "terraform show failed in $Directory`n$($r.Output)" }
+
+        $jsonFile = Join-Path $planDir "$Name.json"
+        [System.IO.File]::WriteAllText($jsonFile, $r.Output, (New-Object System.Text.UTF8Encoding($false)))
+    }
+    finally {
+        Pop-Location
+        Remove-Item $override -Force -ErrorAction SilentlyContinue
+    }
+}
+
+function Invoke-Conftest([string[]]$ConftestArguments) {
+    $dockerArguments = @('run', '--rm', '-v', "${root}:/project", 'openpolicyagent/conftest') + $ConftestArguments
+    return Invoke-Native 'docker' $dockerArguments
+}
+
+$problems = 0
+
+Write-Host '== unit tests of the Rego rule =='
+$r = Invoke-Conftest @('verify', '--policy', 'policies/conftest', '--no-color')
+if ($r.ExitCode -eq 0) {
+    Write-Host 'PASS  all Rego tests passed'
+}
+else {
+    $problems++
+    Write-Host 'FAIL  Rego tests failed:'
+    Write-Host $r.Output
+}
+
+Write-Host '== dummy-env plan must pass =='
+New-PlanJson (Join-Path $root 'examples\dummy-env') 'dummy-env'
+$r = Invoke-Conftest @('test', '.plan/dummy-env.json', '--policy', 'policies/conftest', '--no-color')
+if ($r.ExitCode -eq 0) {
+    Write-Host 'PASS  dummy-env: every taggable resource has an Owner tag'
+    if ($r.Output -match '(?m)^WARN') { Write-Host $r.Output }
+}
+else {
+    $problems++
+    Write-Host 'FAIL  dummy-env was rejected:'
+    Write-Host $r.Output
+}
+
+Write-Host '== violations must be rejected =='
+foreach ($dir in Get-ChildItem -Path (Join-Path $root 'examples\violations') -Directory) {
+    $expectedFile = Join-Path $dir.FullName 'expected-messages.txt'
+    if (-not (Test-Path $expectedFile)) { continue }
+
+    $expected = @(Get-Content $expectedFile | Where-Object { $_.Trim() -ne '' })
+    New-PlanJson $dir.FullName $dir.Name
+    $r = Invoke-Conftest @('test', ".plan/$($dir.Name).json", '--policy', 'policies/conftest', '--no-color')
+    $missing = @($expected | Where-Object { -not $r.Output.Contains($_) })
+
+    if ($r.ExitCode -ne 0 -and $missing.Count -eq 0) {
+        Write-Host "PASS  $($dir.Name): rejected with the expected message"
+    }
+    else {
+        $problems++
+        Write-Host "FAIL  $($dir.Name): exit code $($r.ExitCode), missing messages: $($missing -join '; ')"
+        Write-Host $r.Output
+    }
+}
+
+if ($problems -gt 0) {
+    Write-Host "$problems problem(s) found."
+    exit 1
+}
+Write-Host 'All plan checks behave as expected.'
