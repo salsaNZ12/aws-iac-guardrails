@@ -6,7 +6,7 @@ A small library of reusable Terraform modules for AWS, plus policy-as-code guard
 configuration **before** it is applied.
 
 > **Status: early.** The scaffold and the five modules (network, security-group, rds-postgres, s3-bucket,
-> ecs-service) exist, with a Checkov baseline and a Conftest rule for the Owner tag. The roadmap boxes below are checked only when the work exists and has been run.
+> ecs-service) exist, with a Checkov baseline, a Conftest rule for the Owner tag, and CI that runs them on every pull request. The roadmap boxes below are checked only when the work exists and has been run.
 
 ## Why this exists
 
@@ -56,7 +56,7 @@ docs/        SOP, policy-check playbook, tool comparison, ADRs
 - [x] 2. Modules: network and security-group
 - [x] 3. Modules: RDS, S3 and ECS
 - [x] 4. Checkov and Conftest rules, with `violations/` examples that must be rejected
-- [ ] 5. CI, with scan results shown in the GitHub Security tab
+- [x] 5. CI, with scan results shown in the GitHub Security tab
 - [ ] 6. SOP, playbook, tool comparison report, and measuring `dummy-env`
 
 After the first version: policy exceptions that expire, module tests that need no AWS account,
@@ -118,7 +118,7 @@ it has no package in winget. Terraform 1.17.2 was used while writing this.
 - The five modules are checked with `terraform validate` and the policy baseline only. They have not been planned or
   applied against a real AWS account.
 - AWS only. Multi-cloud is out of scope.
-- No CI yet (planned for stage 5).
+- CI runs the same checks on every pull request, but nothing is applied and CI has no AWS access. Provider versions are not locked, so a new provider release can make CI fail on unchanged code (ADR-0006).
 - Not tested against real AWS yet.
 
 ## License
