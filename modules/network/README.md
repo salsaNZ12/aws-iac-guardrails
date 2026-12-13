@@ -31,6 +31,7 @@ module "network" {
 | `owner` | string | required | Written to the `Owner` tag |
 | `cidr_block` | string | `10.0.0.0/16` | VPC range, prefix length /16 to /20 |
 | `az_count` | number | `2` | Availability zones used (2 or 3) |
+| `availability_zones` | list(string) | `null` | Zone names to use. Null picks the first `az_count` zones of the region. Naming them lets a plan run without AWS access. |
 | `tags` | map(string) | `{}` | Extra tags |
 
 ## Outputs
