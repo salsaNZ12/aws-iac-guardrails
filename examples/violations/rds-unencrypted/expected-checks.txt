@@ -1,0 +1,2 @@
+CKV_AWS_16
+CKV_AWS_17
