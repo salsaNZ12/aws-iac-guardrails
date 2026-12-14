@@ -1,8 +1,8 @@
 # Standard operating procedures
 
 How to make the changes this repository expects, step by step. Every change goes through a pull
-request, and the three required checks (Terraform validate, Checkov policy check, Conftest plan
-check) must be green before merge. If a check is red, see the
+request, and the three required checks (Terraform validate, which also runs the module tests,
+Checkov policy check, and Conftest plan check) must be green before merge. If a check is red, see the
 [policy-check playbook](playbook-policy-check.md).
 
 All commands are PowerShell, run from the repository root. None of them needs an AWS account.
@@ -30,29 +30,39 @@ All commands are PowerShell, run from the repository root. None of them needs an
 4. **Document the module** in its `README.md`: what it creates, its inputs and outputs, and one
    usage example.
 
-5. **Use the module in `examples/dummy-env`.** This step is required, not optional. The Owner tag
+5. **Write the module's tests** in `modules/<name>/tests/<name>.tftest.hcl` (copy the layout of
+   `modules/s3-bucket/tests`). They use a mocked AWS provider, so they need no account (ADR-0008).
+   Cover three things: the safe defaults, each option reaching the resource it should, and every
+   `validation` block refusing a bad value (`expect_failures`). Assert only values the module sets
+   itself. A value AWS computes (an ARN, an ID, a default key) is unknown at plan time, and the test
+   stops with `Unknown condition value`.
+
+6. **Use the module in `examples/dummy-env`.** This step is required, not optional. The Owner tag
    rule only checks resources that appear in a plan (ADR-0005, Consequences), so a module that no
    environment uses is never checked.
 
-6. **Run the three checks locally.** Docker Desktop must be running for the last one.
+7. **Run the checks locally.** Docker Desktop must be running for the last one.
 
    ```
    $env:TF_PLUGIN_CACHE_DIR = "$HOME\.terraform.d\plugin-cache"
    .\scripts\validate.ps1 -Check
+   .\scripts\test-modules.ps1
    .\scripts\policy-check.ps1
    .\scripts\plan-check.ps1
    ```
 
-   Expected endings: `All modules are valid.`, `All policy checks behave as expected.` and
-   `All plan checks behave as expected.` The `validate` output must contain a
-   `== validate: <name> ==` line for the new module. If it does not, the script is not validating
-   it yet and the script must be fixed in the same pull request.
+   Expected endings: `All modules are valid.`, `All module tests passed.`,
+   `All policy checks behave as expected.` and `All plan checks behave as expected.` The `validate`
+   output must contain a `== validate: <name> ==` line for the new module, and the test output a
+   `== test: <name> ==` line. If either is missing, the script is not covering the module yet and
+   the script must be fixed in the same pull request. If `-Check` reports unformatted files
+   (this includes the `.tftest.hcl` files), run `.\scripts\validate.ps1` once and commit the result.
 
-7. **Commit and open a pull request.** Use Conventional Commits, for example
+8. **Commit and open a pull request.** Use Conventional Commits, for example
    `feat(modules): add <name> module`. Add a line to `CHANGELOG.md`. In the pull request, say what
    was run and what was not (nothing is applied, so "not applied to AWS" is the honest default).
 
-8. **Merge only when the three required checks are green.**
+9. **Merge only when the three required checks are green.**
 
 ## SOP-2: Add a rule to the Checkov baseline
 
@@ -79,7 +89,7 @@ but not enforced (ADR-0004).
    `PASS <name>: rejected by <check IDs>`. A rule without a violation example is not finished,
    because nothing proves it can fail.
 
-6. **Commit and open a pull request** as in SOP-1, steps 7 and 8.
+6. **Commit and open a pull request** as in SOP-1, steps 8 and 9.
 
 ## SOP-3: Update CI dependencies (Dependabot pull requests)
 
@@ -97,3 +107,4 @@ comment (ADR-0006). Dependabot opens the update pull requests.
 - Never merge with a red required check, and never remove a required check to get a merge through.
 - Numbers and claims in documents must come from something that was actually run.
 - Every policy decision gets an ADR, written when the decision is made.
+- A change to a module default or input changes that module's test in the same pull request.

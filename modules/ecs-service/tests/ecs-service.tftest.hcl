@@ -242,6 +242,72 @@ run "rejects_the_latest_tag" {
   expect_failures = [var.image]
 }
 
+run "a_digest_is_accepted_as_a_pinned_image" {
+  command = plan
+
+  variables {
+    image = "123456789012.dkr.ecr.ap-southeast-2.amazonaws.com/app@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  }
+
+  assert {
+    condition     = jsondecode(aws_ecs_task_definition.this.container_definitions)[0].image == "123456789012.dkr.ecr.ap-southeast-2.amazonaws.com/app@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    error_message = "an image pinned by digest should reach the container"
+  }
+}
+
+run "a_registry_with_a_port_and_a_tag_is_accepted" {
+  command = plan
+
+  variables {
+    image = "localhost:5000/app:1.0.0"
+  }
+
+  assert {
+    condition     = jsondecode(aws_ecs_task_definition.this.container_definitions)[0].image == "localhost:5000/app:1.0.0"
+    error_message = "a registry port must not be mistaken for a tag"
+  }
+}
+
+run "rejects_an_image_with_no_tag" {
+  command = plan
+
+  variables {
+    image = "nginx"
+  }
+
+  expect_failures = [var.image]
+}
+
+run "rejects_a_registry_image_with_no_tag" {
+  command = plan
+
+  variables {
+    image = "123456789012.dkr.ecr.ap-southeast-2.amazonaws.com/app"
+  }
+
+  expect_failures = [var.image]
+}
+
+run "rejects_a_registry_with_a_port_and_no_tag" {
+  command = plan
+
+  variables {
+    image = "localhost:5000/app"
+  }
+
+  expect_failures = [var.image]
+}
+
+run "rejects_a_digest_that_is_too_short" {
+  command = plan
+
+  variables {
+    image = "123456789012.dkr.ecr.ap-southeast-2.amazonaws.com/app@sha256:abc123"
+  }
+
+  expect_failures = [var.image]
+}
+
 run "rejects_an_uppercase_name" {
   command = plan
 

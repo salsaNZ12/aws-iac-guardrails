@@ -49,3 +49,5 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - `scripts/policy-check.ps1` and `scripts/plan-check.ps1`: apply the exceptions to the `dummy-env` results, print each use, fail on stale entries, and (policy-check) reject inline `checkov:skip` comments and run the exceptions self-test.
 - `docs/playbook-policy-check.md`: the policy exceptions section replaces "there is no exception mechanism yet".
 - README: policy exceptions moved from planned to done.
+- Module `ecs-service`: an image with no tag (for example `nginx`) is now rejected, because it is pulled as `latest`. A tag other than `latest` or a digest is accepted. Found by the module tests, which now cover it.
+- `docs/sop.md`: SOP-1 gets a step for the module tests, and the checks list includes `test-modules.ps1`.
