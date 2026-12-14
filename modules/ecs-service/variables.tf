@@ -19,12 +19,17 @@ variable "owner" {
 }
 
 variable "image" {
-  description = "Container image including the tag, for example \"123456789012.dkr.ecr.ap-southeast-2.amazonaws.com/app:1.0.0\"."
+  description = "Container image including a specific tag or a digest, for example \"123456789012.dkr.ecr.ap-southeast-2.amazonaws.com/app:1.0.0\"."
   type        = string
 
   validation {
     condition     = !endswith(var.image, ":latest")
     error_message = "Do not deploy the \"latest\" tag. Use a specific tag so a deployment can be repeated."
+  }
+
+  validation {
+    condition     = can(regex("@sha256:[0-9a-f]{64}$", var.image)) || can(regex("^([^/@]+/)*[^/@:]+:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$", var.image))
+    error_message = "The image needs a specific tag (for example \":1.0.0\") or a digest (\"@sha256:...\"). An image with no tag is pulled as \"latest\"."
   }
 }
 

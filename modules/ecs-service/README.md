@@ -4,7 +4,9 @@ A Fargate service with its own cluster, log group and execution role.
 
 ## Safe defaults
 
-- The image tag `latest` is rejected, so a deployment can be repeated.
+- The image tag `latest` is rejected, and so is an image with no tag at all (Docker pulls that as
+  `latest`). Use a specific tag such as `:1.0.0`, or a digest (`@sha256:...`), so a deployment can be
+  repeated.
 - The container's root filesystem is read-only. Turn it off only if the image must write to it.
 - Tasks get no public IP unless `assign_public_ip = true`.
 - The task has no AWS permissions. The execution role can read only the secrets that were passed in,
@@ -45,7 +47,7 @@ module "api" {
 |---|---|---|---|
 | `name` | string | required | Cluster, task and service name |
 | `owner` | string | required | Written to the `Owner` tag |
-| `image` | string | required | Image with a tag (not `latest`) |
+| `image` | string | required | Image with a specific tag (not `latest`) or a digest |
 | `container_port` | number | required | Port the container listens on |
 | `subnet_ids` | list(string) | required | Subnets for the tasks |
 | `security_group_ids` | list(string) | required | Security groups for the tasks |

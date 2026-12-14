@@ -23,6 +23,9 @@ checks are a second layer and not the only one.
 4. **Secrets are references.** `ecs-service` takes secrets as ARNs. The execution role may read
    exactly those ARNs and nothing else. The task itself has no AWS permissions.
 5. **No `latest` image tag.** The module rejects it, so a deployment can be repeated.
+   Amended: an image with no tag at all is rejected too, because Docker pulls it as `latest`.
+   The module test (ADR-0008) found that `nginx` passed the first version of this rule. A digest
+   (`@sha256:` and 64 hex characters) is accepted as a pinned image.
 6. **Cost-bearing extras are opt-in.** Multi-AZ, Container Insights and access logging are off by
    default. The README of each module says which Checkov findings that is expected to cause.
 
