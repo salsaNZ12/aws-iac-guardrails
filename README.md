@@ -59,8 +59,9 @@ docs/        SOP, policy-check playbook, tool comparison, ADRs
 - [x] 5. CI, with scan results shown in the GitHub Security tab
 - [x] 6. SOP, playbook, tool comparison report, and measuring `dummy-env`
 
-After the first version: policy exceptions that expire, module tests that need no AWS account,
-a comparison of static scanning against plan scanning, and a small scorecard page.
+After the first version: module tests that need no AWS account, a comparison of static scanning
+against plan scanning, and a small scorecard page. Policy exceptions that expire are done
+(ADR-0007).
 
 ## Tools
 

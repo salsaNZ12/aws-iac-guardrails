@@ -48,6 +48,10 @@ decide pass or fail. (Reason: ADR-0004.)
 | `FAIL  N failed checks:` under `dummy-env must pass`, with lines `CKV_...  <resource>  <file>` | A resource in `dummy-env` or a module it uses breaks a baseline rule | Read the check ID in the baseline file (each ID has a comment saying what it requires). Fix the resource named on that line. Never remove the ID. |
 | `FAIL  <name>: not rejected by CKV_...` under `violations must be rejected` | An example that is **supposed to fail** no longer fails that check. A rule has become weaker, or someone changed the example. | Treat as serious. Find which change made the rule stop firing (a baseline edit, a Checkov version change, an edit to the example). Restore the behaviour. |
 | `Checkov wrote no result file for ...` | Checkov crashed or is not installed | Run Checkov by hand on that folder and read the error. Locally, check the `.venv` (README). |
+| `FAIL  EXC-... is stale` | An exception was not needed in this run: the problem it covered is gone | Delete that entry from `policies/exceptions.json`. |
+| `FAIL  EXC-... expired on ...` or another `EXC-...` error | The exception file is invalid or an exception ran out | See "Policy exceptions" below. |
+| `FAIL  inline Checkov skip at ...` | A `#checkov:skip` comment is in `modules/` or `examples/` | Remove it. Use `policies/exceptions.json`, or fix the cause. |
+| `FAIL  ... exception tests failed` | The exceptions mechanism itself is broken | You changed `scripts/exceptions*.ps1`. Fix the code or the test. |
 
 The step `Full scan for the Security tab` never fails the build (`--soft-fail`). Its findings are
 the hardening backlog, not a failure. If only the upload step fails on a pull request from a fork,
@@ -63,6 +67,7 @@ This job runs three things in order. Find which one printed `FAIL` or an error.
 | `dummy-env plan must pass` | Lines like `<address>: the Owner tag is missing or empty` | A resource in the plan has no non-empty `Owner`. Fix the module (the tag input or the `merge()`), not the rule. |
 | `dummy-env plan must pass` | `terraform init` or `plan` error | Read the Terraform error. A common cause is a module input that now needs a value; add it in `dummy-env`. |
 | `violations must be rejected` | `FAIL <name>: exit code 0, missing messages: ...` | The example is no longer rejected, or rejected with a different message. Same seriousness as in B: find the change that weakened the rule. |
+| `FAIL  EXC-... is stale` or an `EXC-...` error | Same as in Playbook B | See "Policy exceptions" below. |
 | A `WARN` line | `tags are not known at plan time` | The tag value depends on something only known after apply, so the rule cannot decide. It is a warning, not a failure. If it shows up for a resource that should be checkable, make its tag value known at plan time. |
 
 ## Known causes outside your code
@@ -75,6 +80,8 @@ This job runs three things in order. Find which one printed `FAIL` or an error.
 - **Scripts must end with an explicit `exit 0`.** CI runs them under `pwsh`, which otherwise
   returns the exit code of the last command, and that command is an example that is meant to fail
   (found in the first CI run, see ADR-0006). Do not remove those lines.
+- **An exception expired.** CI turns red on a branch nobody changed, with a line like
+  `EXC-0001: expired on 2026-12-04`. That is the design (ADR-0007). See "Policy exceptions".
 
 ## When the rule is wrong
 
@@ -88,12 +95,80 @@ found it. See ADR-0005.)
 
 ## Policy exceptions
 
-**There is no exception mechanism yet.** An exception with an owner, a reason and an expiry date
-that CI enforces is planned for after the first version. Until it exists:
+An exception lets one check pass for one resource for a limited time. It is for a real, known gap
+that cannot be fixed in this pull request. It is not a way to get a green build. The rules are in
+ADR-0007, and CI enforces them.
 
-- do not silence a check in the code to get green, and
-- if a rule truly cannot apply, change the rule through the steps in "When the rule is wrong", in
-  a pull request that a reviewer can read.
+### What CI enforces
+
+- All exceptions are in `policies/exceptions.json`, for Checkov and for Conftest.
+- One entry covers one rule on one resource, written exactly as the tool reports it. No wildcards.
+- At most 90 days. An exception is valid through its `expires` date, and CI fails the day after.
+  CI warns 14 days before.
+- Every field below is required. A missing or malformed field fails CI.
+- Only `examples/dummy-env` results are excused. `examples/violations` must stay rejected.
+- Every use is printed in the log as an `EXCEPT` line, with the risk, the owner and the expiry.
+- An exception that was not needed in a run is stale and fails CI. Remove it.
+- `#checkov:skip` comments in `modules/` and `examples/` fail CI. Use the file instead.
+
+### Ask for one
+
+1. Try to fix the cause first. An exception is the second choice.
+2. Add an entry to `policies/exceptions.json` (the values here are made up):
+
+```json
+{
+  "id": "EXC-0001",
+  "tool": "checkov",
+  "rule": "CKV_AWS_17",
+  "resource": "module.database.aws_db_instance.this",
+  "owner": "platform-team",
+  "reason": "Throwaway demo database, replaced by a private one in the next module release.",
+  "risk": "low",
+  "created": "2026-12-14",
+  "expires": "2027-02-14",
+  "approved_by": "security-reviewer",
+  "reference": "https://github.com/salsaNZ12/aws-iac-guardrails/issues/12"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | `EXC-` and four digits, never reused |
+| `tool` | `checkov` or `conftest` |
+| `rule` | Checkov: the check id, such as `CKV_AWS_17`. Conftest: `owner-tag` |
+| `resource` | Checkov: the name in the failed-check line, such as `module.database.aws_db_instance.this`. Conftest: the address before the colon in the failure message |
+| `owner` | The team or person who will fix it |
+| `reason` | Why it cannot be fixed now. At least 20 characters |
+| `risk` | `low`, `medium` or `high` |
+| `created`, `expires` | `yyyy-MM-dd`, at most 90 days apart |
+| `approved_by` | The person who accepted the risk |
+| `reference` | The issue or ADR that tracks the real fix |
+
+3. Run the scripts. The log must show a line such as
+   `EXCEPT EXC-0001  CKV_AWS_17  module.database.aws_db_instance.this  (risk low, owner ..., expires ...)`.
+4. In the pull request, say what the risk is and when it will be fixed, and ask for a review from
+   someone other than the owner when there is one.
+
+### When it expires
+
+CI turns red even on a branch nobody changed. Fix the cause and delete the entry. If the cause
+cannot be fixed yet, add a **new** entry (new id, today's `created` date, a fresh reason, a new
+approval) and delete the old one. Do not just move the old `expires` date: Git history should show
+each decision. CI cannot detect that mistake, so the reviewer has to.
+
+### When it is stale
+
+The problem is gone, so the entry is no longer needed. Delete it. This is also the check that
+tells you the fix worked.
+
+### Limits
+
+- `approved_by` is a name in a file. This repository has one maintainer, so owner and approver can
+  be the same person. With more maintainers, require a review of `policies/exceptions.json`
+  through CODEOWNERS and the ruleset.
+- Only `dummy-env` results of Checkov and Conftest are covered.
+- If the Conftest JSON output cannot be read, no exception is applied and the failure stands.
 
 ## Escalate when
 
