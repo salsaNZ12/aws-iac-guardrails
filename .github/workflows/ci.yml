@@ -43,6 +43,11 @@ jobs:
         shell: pwsh
         run: ./scripts/validate.ps1 -Check
 
+      # Module tests use a mocked AWS provider: no credentials, nothing is created. See ADR-0008.
+      - name: Test the modules
+        shell: pwsh
+        run: ./scripts/test-modules.ps1
+
   checkov:
     name: Checkov policy check
     runs-on: ubuntu-latest
