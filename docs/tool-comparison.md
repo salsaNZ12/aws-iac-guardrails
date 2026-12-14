@@ -42,16 +42,25 @@ A custom check (`tags.Owner` must exist, see "Reproduce") was run with Checkov 3
 | `examples/dummy-env` | no result printed |
 
 On a rebuilt copy of the module (not on this repository), a module whose `merge()` had no
-`Owner` was also rejected. ADR-0005 first said a Checkov tag check "cannot see through
+`Owner` was also rejected when the module folder itself was scanned. ADR-0005 first said a Checkov tag check "cannot see through
 `merge()`". The test does not support that, and the ADR is corrected.
 
-### 4. Checkov checks module code, not what the caller passes
+### 4. A tag built with `merge()` inside a module call stayed silent in Checkov
 
-The last row above is the real difference. `dummy-env` creates its resources through the modules,
-yet scanning that folder with the custom check reported nothing. The check ran on the module code,
-where `owner` is still a variable. The plan holds the final values. Conftest sees them, and its
-rule (`has_owner`) requires a non-empty value after trimming spaces. So a caller that passes an
-empty owner is a case for the plan check, not for a Checkov scan of the module.
+`dummy-env` creates its resources through the modules, and scanning that folder with the custom
+check printed nothing, neither a pass nor a failure. That is a blind spot for exactly the kind of
+tag this repository builds.
+
+A rebuilt copy (not this repository, same Checkov version) narrowed it down. Scanned through the
+folder that calls the module, a module with literal tags and no `Owner` was reported as failed
+(`module.lit.aws_s3_bucket.this`), but a module whose tags come from `merge()` with module inputs
+again produced nothing. Checkov's built-in check `CKV2_AWS_6` did report resources inside
+modules (`module.good.aws_s3_bucket.this`), so Checkov does look inside module calls. Why the
+`merge()` case stays silent was not investigated, and no explanation is claimed.
+
+Conftest reads the final values from the plan, and its rule (`has_owner`) requires a non-empty
+value after trimming spaces. Whether it also catches a caller that passes `owner = ""` is read
+from the rule, not run (see "Not proven").
 
 ### 5. Some facts exist only in the plan
 
@@ -76,7 +85,9 @@ These are conclusions drawn from the findings above, not extra measurements.
 - The empty-owner case (finding 4) comes from reading the Rego rule. It was not run as a test
   case, and no plan with `owner = ""` was produced.
 - Other tools (Trivy, terraform-compliance, OPA run directly) were not tested.
-- The rebuilt-module test in finding 3 ran on a copy, not on this repository.
+- The rebuilt-module tests in findings 3 and 4 ran on a copy, not on this repository. That
+  includes the `module.lit` result and the `CKV2_AWS_6` observation.
+- Why a tag built with `merge()` stays silent in a module call (finding 4).
 - Nothing here measures speed or cost. See stage 6c.
 
 ## Reproduce
