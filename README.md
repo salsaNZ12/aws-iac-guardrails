@@ -59,9 +59,9 @@ docs/        SOP, policy-check playbook, tool comparison, ADRs
 - [x] 5. CI, with scan results shown in the GitHub Security tab
 - [x] 6. SOP, playbook, tool comparison report, and measuring `dummy-env`
 
-After the first version: module tests that need no AWS account, a comparison of static scanning
-against plan scanning, and a small scorecard page. Policy exceptions that expire are done
-(ADR-0007).
+After the first version: policy exceptions that expire (ADR-0007), module tests that need no AWS
+account (ADR-0008), and the comparison of static scanning against plan scanning
+([docs/tool-comparison.md](docs/tool-comparison.md)) are done. A small scorecard page is still planned.
 
 ## Tools
 
@@ -90,6 +90,13 @@ Check that the modules and the example environment are formatted and valid (no A
 ```
 .\scripts\validate.ps1          # formats the files
 .\scripts\validate.ps1 -Check   # only reports unformatted files (what CI runs)
+```
+
+Run the module tests (a mocked AWS provider, so no AWS account is needed):
+
+```
+.\scripts\test-modules.ps1                  # every module
+.\scripts\test-modules.ps1 -Module network  # one module
 ```
 
 Run the policy checks (no AWS account needed). The example environment must pass, and every
@@ -128,6 +135,8 @@ it has no package in winget. Terraform 1.17.2 was used while writing this.
 - The five modules are checked with `terraform validate`, the Checkov baseline, and the Conftest
   rule on an offline plan of `examples/dummy-env`. They have not been planned or applied against a
   real AWS account.
+- The module tests use a mocked AWS provider. They prove the module's own logic, not that AWS
+  accepts the result. The IAM policy documents the modules build are not asserted (ADR-0008).
 - AWS only. Multi-cloud is out of scope.
 - CI runs the same checks on every pull request, but nothing is applied and CI has no AWS access. Provider versions are not locked, so a new provider release can make CI fail on unchanged code (ADR-0006).
 - Not tested against real AWS yet.
