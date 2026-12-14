@@ -1,0 +1,60 @@
+# Contributing
+
+This repository has one maintainer. These rules describe how changes are made, so that a change
+can be reviewed and repeated by someone else. The procedures are in [docs/sop.md](docs/sop.md) and
+the policy-check procedure is in [docs/playbook-policy-check.md](docs/playbook-policy-check.md).
+
+## Before you start
+
+- Open an issue or a draft pull request for anything bigger than a small fix, so the direction can
+  be agreed first.
+- Never commit `*.tfstate`, `*.tfvars`, `.env`, or any access key. See "Cost and safety" in the
+  README.
+
+## Set up
+
+Follow "Set up on Windows (PowerShell)" in the [README](README.md). No AWS account is needed for
+any check in this repository.
+
+## Make a change
+
+1. Branch from an up-to-date `main`. `main` is protected, so every change goes through a pull
+   request.
+2. Keep one pull request to one topic.
+3. Run the checks that CI runs, from the repository root:
+
+   ```
+   .\scripts\validate.ps1 -Check
+   .\scripts\policy-check.ps1
+   .\scripts\plan-check.ps1
+   ```
+
+   `plan-check.ps1` needs Terraform and Docker Desktop.
+4. Add an entry to `CHANGELOG.md` under `[Unreleased]`.
+5. If you made a decision with alternatives, write an ADR in `docs/adr/` (copy the shape of an
+   existing one). Write it when you decide, not afterwards.
+6. Open the pull request. The template asks what changed, how it was tested, and what was not
+   tested. Please fill in the last part honestly.
+
+## Commit messages
+
+Conventional Commits, in English, for example:
+
+```
+feat(policies): add time-boxed policy exceptions enforced by CI
+fix(ci): pin the Checkov version
+docs: correct the Checkov module-call finding
+```
+
+## Policy exceptions
+
+If a policy check blocks work and the cause cannot be fixed now, do not disable the check and do
+not add an inline `#checkov:skip` comment (CI rejects it). Add an entry to
+`policies/exceptions.json` as described in
+[ADR-0007](docs/adr/0007-policy-exceptions.md) and the playbook. An exception has an owner, a
+reason, an approver, and an end date within 90 days.
+
+## What CI requires
+
+Three checks must be green before a merge: Terraform validate, Checkov policy check, and Conftest
+plan check. Nothing in CI has AWS access, and nothing is applied.
