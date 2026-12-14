@@ -29,8 +29,15 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - GitHub Actions workflow `.github/workflows/ci.yml`: Terraform validate, Checkov policy check and Conftest plan check, with Checkov scan results uploaded to the Security tab.
 - `.github/dependabot.yml`: weekly updates for pinned GitHub Actions and Checkov.
 - ADR-0006: CI runs the same scripts as the laptop, with pinned actions and no AWS access.
+- `docs/sop.md`: how to add a module, add a rule to the Checkov baseline, and update CI dependencies.
+- `docs/playbook-policy-check.md`: what to do when a required check is red.
+- `docs/tool-comparison.md`: Checkov vs Conftest, measured on this repository.
+- `docs/measurements.md`: what `examples/dummy-env` contains, and how long the scripts and CI take.
 
 ### Changed
 - `scripts/validate.ps1`: new `-Check` switch (fails on unformatted files instead of rewriting them), and tool errors are printed.
 - `scripts/policy-check.ps1`: finds the virtual environment's Python on Windows and on Linux.
 - `scripts/plan-check.ps1`: the Conftest image is pinned by digest.
+- ADR-0005: the statement that a Checkov check cannot see through `merge()` is corrected after a test.
+- `examples/violations/missing-owner-tag/main.tf`: the comment now says that the Checkov baseline also rejects the file, for another reason.
+- README: roadmap stage 6 checked, links to the new documents, and the known limitations updated.
