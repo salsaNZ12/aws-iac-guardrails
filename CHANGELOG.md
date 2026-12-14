@@ -35,6 +35,7 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - `docs/measurements.md`: what `examples/dummy-env` contains, and how long the scripts and CI take.
 - Policy exceptions: `policies/exceptions.json` (empty), `scripts/exceptions.ps1` and `scripts/exceptions-selftest.ps1`. An exception covers one rule on one resource, names an owner, a reason and an approver, and ends within 90 days. CI fails on expired, stale or invalid entries.
 - ADR-0007: policy exceptions are time-boxed and enforced by CI.
+- `SECURITY.md`, `CONTRIBUTING.md`, `.github/CODEOWNERS` and a pull request template.
 
 ### Changed
 - `scripts/validate.ps1`: new `-Check` switch (fails on unformatted files instead of rewriting them), and tool errors are printed.

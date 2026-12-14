@@ -1,0 +1,12 @@
+# Code owners. GitHub asks the owner for a review on changes to the matching files.
+# This repository has one maintainer, so the owner is the same person for everything.
+# Do not turn on "Require review from Code Owners" in the ruleset while there is only one
+# maintainer: the author of a pull request cannot approve their own pull request.
+# With a second maintainer, owners can be split by folder and that rule can be turned on.
+
+*                          @salsaNZ12
+
+# The files that decide what passes or fails. Listed on their own so they stay visible.
+/policies/                 @salsaNZ12
+/scripts/                  @salsaNZ12
+/.github/                  @salsaNZ12

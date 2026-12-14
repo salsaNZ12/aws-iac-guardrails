@@ -109,6 +109,8 @@ it has no package in winget. Terraform 1.17.2 was used while writing this.
 - [Policy-check playbook](docs/playbook-policy-check.md): what to do when a check is red.
 - [Checkov vs Conftest](docs/tool-comparison.md): what each tool saw in this repository, measured.
 - [Measurements](docs/measurements.md): what `dummy-env` contains, and how long the checks take.
+- [Contributing](CONTRIBUTING.md): how a change is made and checked.
+- [Security policy](SECURITY.md): how to report a problem.
 
 ## Cost and safety
 
