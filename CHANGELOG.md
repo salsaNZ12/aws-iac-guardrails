@@ -33,6 +33,8 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - `docs/playbook-policy-check.md`: what to do when a required check is red.
 - `docs/tool-comparison.md`: Checkov vs Conftest, measured on this repository.
 - `docs/measurements.md`: what `examples/dummy-env` contains, and how long the scripts and CI take.
+- Policy exceptions: `policies/exceptions.json` (empty), `scripts/exceptions.ps1` and `scripts/exceptions-selftest.ps1`. An exception covers one rule on one resource, names an owner, a reason and an approver, and ends within 90 days. CI fails on expired, stale or invalid entries.
+- ADR-0007: policy exceptions are time-boxed and enforced by CI.
 
 ### Changed
 - `scripts/validate.ps1`: new `-Check` switch (fails on unformatted files instead of rewriting them), and tool errors are printed.
@@ -41,3 +43,6 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - ADR-0005: the statement that a Checkov check cannot see through `merge()` is corrected after a test.
 - `examples/violations/missing-owner-tag/main.tf`: the comment now says that the Checkov baseline also rejects the file, for another reason.
 - README: roadmap stage 6 checked, links to the new documents, and the known limitations updated.
+- `scripts/policy-check.ps1` and `scripts/plan-check.ps1`: apply the exceptions to the `dummy-env` results, print each use, fail on stale entries, and (policy-check) reject inline `checkov:skip` comments and run the exceptions self-test.
+- `docs/playbook-policy-check.md`: the policy exceptions section replaces "there is no exception mechanism yet".
+- README: policy exceptions moved from planned to done.

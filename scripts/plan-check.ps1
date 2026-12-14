@@ -11,6 +11,8 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $planDir = Join-Path $root '.plan'
+. (Join-Path $PSScriptRoot 'exceptions.ps1')
+$exceptionsFile = Join-Path (Join-Path $root 'policies') 'exceptions.json'
 New-Item -ItemType Directory -Force $planDir | Out-Null
 
 if (-not $env:TF_PLUGIN_CACHE_DIR) {
@@ -76,6 +78,12 @@ function Invoke-Conftest([string[]]$ConftestArguments) {
 
 $problems = 0
 
+Write-Host '== policy exceptions =='
+$exceptions = Read-PolicyExceptions $exceptionsFile ([datetime]::UtcNow.Date)
+foreach ($w in $exceptions.Warnings) { Write-Host "WARN  $w" }
+foreach ($err in $exceptions.Errors) { $problems++; Write-Host "FAIL  $err" }
+Write-Host "      $($exceptions.Active.Count) active exception(s)"
+
 Write-Host '== unit tests of the Rego rule =='
 $r = Invoke-Conftest @('verify', '--policy', 'policies/conftest', '--no-color')
 if ($r.ExitCode -eq 0) {
@@ -90,6 +98,28 @@ else {
 Write-Host '== dummy-env plan must pass =='
 New-PlanJson (Join-Path $root 'examples\dummy-env') 'dummy-env'
 $r = Invoke-Conftest @('test', '.plan/dummy-env.json', '--policy', 'policies/conftest', '--no-color')
+$usedIds = @()
+if ($r.ExitCode -ne 0 -and @($exceptions.Active | Where-Object { $_.tool -eq 'conftest' }).Count -gt 0) {
+    # Ask for JSON, so each failure can be matched to an exception. If anything is unclear,
+    # the failure stands and the original result is kept.
+    $j = Invoke-Conftest @('test', '.plan/dummy-env.json', '--policy', 'policies/conftest', '--no-color', '--output', 'json')
+    try {
+        $messages = @(Get-ConftestFailureMessages $j.Output)
+        if ($messages.Count -eq 0) { throw 'no failures found in the JSON output' }
+        $applied = Select-ConftestExceptions $messages $exceptions.Active
+        foreach ($x in $applied.Excepted) { Write-Host (Format-ExceptionUse $x.Exception $x.Message) }
+        $usedIds = $applied.UsedIds
+        if ($applied.Remaining.Count -eq 0) {
+            $r = [pscustomobject]@{ ExitCode = 0; Output = '' }
+        }
+        else {
+            $r = [pscustomobject]@{ ExitCode = $r.ExitCode; Output = (($applied.Remaining | ForEach-Object { "FAIL - $_" }) -join "`n") }
+        }
+    }
+    catch {
+        Write-Host "      exceptions were not applied: $($_.Exception.Message)"
+    }
+}
 if ($r.ExitCode -eq 0) {
     Write-Host 'PASS  dummy-env: every taggable resource has an Owner tag'
     if ($r.Output -match '(?m)^WARN') { Write-Host $r.Output }
@@ -98,6 +128,11 @@ else {
     $problems++
     Write-Host 'FAIL  dummy-env was rejected:'
     Write-Host $r.Output
+}
+
+foreach ($stale in (Get-UnusedExceptions $exceptions.Active 'conftest' $usedIds)) {
+    $problems++
+    Write-Host "FAIL  $($stale.id) is stale: the Owner tag rule no longer fails on $($stale.resource). Remove the exception"
 }
 
 Write-Host '== violations must be rejected =='

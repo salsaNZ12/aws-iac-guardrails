@@ -10,6 +10,8 @@ $root = Split-Path -Parent $PSScriptRoot
 $python = Join-Path $root '.venv\Scripts\python.exe'
 if (-not (Test-Path $python)) { $python = Join-Path $root '.venv/bin/python' }
 $config = Join-Path $root 'policies\checkov\baseline.yaml'
+. (Join-Path $PSScriptRoot 'exceptions.ps1')
+$exceptionsFile = Join-Path (Join-Path $root 'policies') 'exceptions.json'
 
 if (-not (Test-Path $python)) {
     throw 'Checkov is not installed. See "Set up on Windows" in the README.'
@@ -45,8 +47,23 @@ function Invoke-Checkov([string]$Directory) {
 
 $problems = 0
 
+Write-Host '== policy exceptions =='
+& (Join-Path $PSScriptRoot 'exceptions-selftest.ps1')
+if ($LASTEXITCODE -ne 0) { $problems++ }
+$exceptions = Read-PolicyExceptions $exceptionsFile ([datetime]::UtcNow.Date)
+foreach ($w in $exceptions.Warnings) { Write-Host "WARN  $w" }
+foreach ($err in $exceptions.Errors) { $problems++; Write-Host "FAIL  $err" }
+foreach ($hit in (Find-InlineCheckovSkips $root @('modules', 'examples'))) {
+    $problems++
+    Write-Host "FAIL  inline Checkov skip at $hit. Use policies/exceptions.json instead"
+}
+Write-Host "      $($exceptions.Active.Count) active exception(s)"
+
 Write-Host '== dummy-env must pass =='
 $result = Invoke-Checkov (Join-Path $root 'examples\dummy-env')
+$applied = Select-CheckovExceptions $result.Failed $exceptions.Active
+foreach ($x in $applied.Excepted) { Write-Host (Format-ExceptionUse $x.Exception "$($x.Failure.check_id)  $($x.Failure.resource)") }
+$result.Failed = $applied.Remaining
 if ($result.Failed.Count -eq 0) {
     Write-Host "PASS  $($result.Passed) checks passed, 0 failed"
 }
@@ -54,6 +71,11 @@ else {
     $problems++
     Write-Host "FAIL  $($result.Failed.Count) failed checks:"
     $result.Failed | ForEach-Object { Write-Host "      $($_.check_id)  $($_.resource)  $($_.file_path)" }
+}
+
+foreach ($stale in (Get-UnusedExceptions $exceptions.Active 'checkov' $applied.UsedIds)) {
+    $problems++
+    Write-Host "FAIL  $($stale.id) is stale: $($stale.rule) no longer fails on $($stale.resource). Remove the exception"
 }
 
 Write-Host '== violations must be rejected =='
