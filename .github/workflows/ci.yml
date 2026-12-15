@@ -48,6 +48,12 @@ jobs:
         shell: pwsh
         run: ./scripts/test-modules.ps1
 
+      # The tables in each module README are generated from the code. Fails when one is out of
+      # date. Docker is preinstalled on the runner. See ADR-0009.
+      - name: Check the generated module docs
+        shell: pwsh
+        run: ./scripts/docs.ps1 -Check
+
   checkov:
     name: Checkov policy check
     runs-on: ubuntu-latest

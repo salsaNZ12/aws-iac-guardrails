@@ -27,8 +27,11 @@ All commands are PowerShell, run from the repository root. None of them needs an
      result on the plan (ADR-0005).
    - Do not hard-code account IDs, regions, secrets or access keys.
 
-4. **Document the module** in its `README.md`: what it creates, its inputs and outputs, and one
-   usage example.
+4. **Document the module** in its `README.md`: what it creates, its safe defaults, and one usage
+   example. Do not write the Requirements, Inputs, Outputs and Resources tables by hand. End the
+   README with the two marker lines from another module (`<!-- BEGIN_TF_DOCS -->` and
+   `<!-- END_TF_DOCS -->`) and run `.\scripts\docs.ps1`, which fills them from the code (ADR-0009).
+   Write good `description` texts in `variables.tf` and `outputs.tf`, because they become the tables.
 
 5. **Write the module's tests** in `modules/<name>/tests/<name>.tftest.hcl` (copy the layout of
    `modules/s3-bucket/tests`). They use a mocked AWS provider, so they need no account (ADR-0008).
@@ -47,12 +50,15 @@ All commands are PowerShell, run from the repository root. None of them needs an
    $env:TF_PLUGIN_CACHE_DIR = "$HOME\.terraform.d\plugin-cache"
    .\scripts\validate.ps1 -Check
    .\scripts\test-modules.ps1
+   .\scripts\docs.ps1 -Check
    .\scripts\policy-check.ps1
    .\scripts\plan-check.ps1
    ```
 
    Expected endings: `All modules are valid.`, `All module tests passed.`,
-   `All policy checks behave as expected.` and `All plan checks behave as expected.` The `validate`
+   `All module READMEs are up to date.`, `All policy checks behave as expected.` and
+   `All plan checks behave as expected.` If `docs.ps1 -Check` says a README is out of date, run
+   `.\scripts\docs.ps1` once and commit the result. The `validate`
    output must contain a `== validate: <name> ==` line for the new module, and the test output a
    `== test: <name> ==` line. If either is missing, the script is not covering the module yet and
    the script must be fixed in the same pull request. If `-Check` reports unformatted files
@@ -101,6 +107,25 @@ comment (ADR-0006). Dependabot opens the update pull requests.
    old, because a new release can be withdrawn or turn out to be malicious.
 3. Merge when both conditions hold. Otherwise leave the pull request open.
 
+## SOP-4: Update the terraform-docs image
+
+The image in `scripts/docs.ps1` is pinned by digest (ADR-0009). Dependabot does not read it, so this
+is done by hand, when a new release is wanted.
+
+1. Pick a release that is at least two weeks old, as in SOP-3.
+2. Check that the tag exists and read its digest on your laptop (Docker Desktop must be running):
+
+   ```
+   docker pull quay.io/terraform-docs/terraform-docs:<version>
+   ```
+
+   The line `Digest: sha256:...` is the digest to use. The `-amd64` and `-arm64` tags are for one
+   architecture only. Use the plain version tag.
+3. Put the new digest in `$image` in `scripts/docs.ps1`, and the version in the comment above it.
+4. Run `.\scripts\docs.ps1` and read the diff. A new version can change the layout of the tables,
+   and that change belongs in the same pull request.
+5. Open the pull request as in SOP-1, steps 8 and 9.
+
 ## Rules that apply to every change
 
 - No `*.tfstate`, `*.tfvars`, `.env` or access keys in Git, ever.
@@ -108,3 +133,4 @@ comment (ADR-0006). Dependabot opens the update pull requests.
 - Numbers and claims in documents must come from something that was actually run.
 - Every policy decision gets an ADR, written when the decision is made.
 - A change to a module default or input changes that module's test in the same pull request.
+- A change to a variable or an output is followed by `.\scripts\docs.ps1` in the same pull request.
