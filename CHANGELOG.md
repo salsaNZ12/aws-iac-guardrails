@@ -42,6 +42,8 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - ADR-0009: module docs are generated from the code.
 - Secret scan: `scripts/secrets-check.ps1` runs gitleaks from a Docker image pinned by digest. It first proves the scanner works (a fake access key built at run time must be found, a clean file must pass), then scans every tracked and new file. It runs as a `secrets-check` pre-commit hook and as the `Secret scan` job in CI.
 - ADR-0011: secret scanning with gitleaks, from a pinned image.
+- TFLint: `.tflint.hcl` (built-in `recommended` rules plus the AWS plugin v0.50.0) and `scripts/lint.ps1`, which runs TFLint v0.66.0 from a Docker image pinned by digest on every module and on `examples/dummy-env`. It runs as a `tflint` pre-commit hook on push and as the `TFLint` job in CI.
+- ADR-0012: linting with TFLint.
 
 ### Changed
 - `scripts/validate.ps1`: new `-Check` switch (fails on unformatted files instead of rewriting them), and tool errors are printed.
@@ -60,3 +62,5 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - `docs.ps1` and `plan-check.ps1` stop with a clear message when Docker Desktop is not running.
 - `docs/sop.md`: SOP-1 runs the secret scan, a new SOP-5 says how to update the gitleaks image, and the rules say that a pushed secret is revoked, not only deleted.
 - `.github/workflows/ci.yml`: the generic pre-commit step skips `secrets-check`, because the `Secret scan` job runs it.
+- `.github/workflows/ci.yml`: the generic pre-commit step also skips `tflint`, because the new `TFLint` job runs it.
+- `docs/sop.md`: SOP-1 runs the lint, and a new SOP-6 says how to update the TFLint image and the AWS plugin.

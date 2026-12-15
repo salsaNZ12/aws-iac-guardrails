@@ -37,6 +37,16 @@ repos:
         pass_filenames: false
         stages: [pre-push]
 
+      # Lints the Terraform code with TFLint, from a pinned Docker image. Needs Docker Desktop and
+      # internet access (the AWS plugin is downloaded), so it runs on push only. See ADR-0012.
+      - id: tflint
+        name: tflint
+        entry: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/lint.ps1
+        language: system
+        files: ^(modules/|examples/dummy-env/|\.tflint\.hcl$)
+        pass_filenames: false
+        stages: [pre-push]
+
       # Scans every tracked and new file for secrets with gitleaks, from a pinned Docker image.
       # Needs Docker Desktop. Runs before each commit so a secret never enters Git history.
       # To skip once (for example when Docker is off): $env:SKIP = "secrets-check"; git commit ...

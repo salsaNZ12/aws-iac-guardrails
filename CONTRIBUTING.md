@@ -28,6 +28,7 @@ then run on every commit and push.
    .\scripts\validate.ps1 -Check
    .\scripts\test-modules.ps1
    .\scripts\docs.ps1 -Check
+   .\scripts\lint.ps1
    .\scripts\secrets-check.ps1
    .\scripts\policy-check.ps1
    .\scripts\plan-check.ps1
@@ -35,7 +36,8 @@ then run on every commit and push.
 
    `.\.venv\Scripts\pre-commit run --all-files` runs the hooks by hand.
 
-   `plan-check.ps1`, `docs.ps1` and `secrets-check.ps1` need Docker Desktop. If you changed a variable or an output, run
+   `plan-check.ps1`, `docs.ps1`, `lint.ps1` and `secrets-check.ps1` need Docker Desktop
+   (`lint.ps1` also needs internet access). If you changed a variable or an output, run
    `.\scripts\docs.ps1` (without `-Check`) first: it rewrites the tables in the module README.
 4. If you change a module default or input, change its test in `modules/<name>/tests/` too.
 5. Add an entry to `CHANGELOG.md` under `[Unreleased]`.
@@ -72,9 +74,17 @@ ADR that says what is allowed and why (ADR-0011), not by switching the scan off.
 once, for example when Docker is off, run `$env:SKIP = "secrets-check"` before `git commit`. CI
 scans anyway.
 
+## If the lint reports something
+
+`lint.ps1` (and the `tflint` hook, which runs on push) prints each finding as `file:line:column`,
+a severity, a message and the rule name in brackets. Fix the code. A rule is only turned off in
+`.tflint.hcl`, with a comment that says why. Do not add `# tflint-ignore` comments without the same
+reason next to them. If the script says the AWS plugin could not be downloaded, it is a network
+problem, not a code problem: run it again. To skip the hook once, run `$env:SKIP = "tflint"`
+before `git push`. CI lints anyway.
+
 ## What CI requires
 
 Three checks must be green before a merge: Terraform validate (which also runs the module tests and the generated-docs check),
-Checkov policy check, and Conftest plan check. A fourth job, Secret scan (ADR-0011), runs gitleaks
-on every pull request. It blocks a merge once it is added to the required checks of the
-`protect-main` ruleset. Nothing in CI has AWS access, and nothing is applied.
+Checkov policy check, and Conftest plan check. Two more jobs run on every pull request: Secret scan (ADR-0011, gitleaks) and TFLint (ADR-0012).
+They block a merge once they are added to the required checks of the `protect-main` ruleset. Nothing in CI has AWS access, and nothing is applied.
