@@ -71,6 +71,7 @@ account (ADR-0008), and the comparison of static scanning against plan scanning
 | Policy check on `.tf` files | [Checkov](https://www.checkov.io/) |
 | Policy check on the plan | [Conftest](https://www.conftest.dev/) (Open Policy Agent, Rego) |
 | Secret scan | [gitleaks](https://github.com/gitleaks/gitleaks), from its Docker image (ADR-0011) |
+| Lint | [TFLint](https://github.com/terraform-linters/tflint) with the AWS rule set, from its Docker image (ADR-0012) |
 
 Everything is open source. The reasons and the alternatives are in
 [ADR-0001](docs/adr/0001-tool-choices.md).
@@ -89,10 +90,11 @@ docker run --rm openpolicyagent/conftest --version
 
 `pre-commit install` adds Git hooks: whitespace, YAML, private-key and large-file checks,
 `terraform fmt` and a secret scan (needs Docker Desktop) before each commit, and the module-docs
-check before each push. Run all of them by hand with `.\.venv\Scripts\pre-commit run --all-files`.
+check and the TFLint lint before each push. Run all of them by hand with `.\.venv\Scripts\pre-commit run --all-files`.
 CI runs the same checks, so the hooks are a convenience, not the gate. See
 [ADR-0010](docs/adr/0010-pre-commit-hooks.md) and
-[ADR-0011](docs/adr/0011-secret-scanning-with-gitleaks.md).
+[ADR-0011](docs/adr/0011-secret-scanning-with-gitleaks.md) and
+[ADR-0012](docs/adr/0012-tflint.md).
 
 Check that the modules and the example environment are formatted and valid (no AWS account needed):
 
@@ -113,6 +115,13 @@ Generate the tables in the module READMEs from the code (needs Docker Desktop, n
 ```
 .\scripts\docs.ps1           # rewrite the tables
 .\scripts\docs.ps1 -Check    # only report a README that is out of date (what CI runs)
+```
+
+Lint the Terraform code with TFLint (needs Docker Desktop and internet access, because the AWS
+plugin is downloaded on each run; no AWS account). It checks every module and `examples/dummy-env`:
+
+```
+.\scripts\lint.ps1
 ```
 
 Scan for secrets such as access keys (needs Docker Desktop, no AWS account). The script proves the
@@ -164,6 +173,8 @@ it has no package in winget. Terraform 1.17.2 was used while writing this.
   accepts the result. The IAM policy documents the modules build are not asserted (ADR-0008).
 - The secret scan reads the files as they are now. It does not search Git history, so a secret that
   was committed and later deleted is not found (ADR-0011).
+- TFLint downloads its AWS plugin on each run, so the plugin is pinned by version in `.tflint.hcl`,
+  not by digest, and the lint needs internet access (ADR-0012). `examples/violations` is not linted.
 - AWS only. Multi-cloud is out of scope.
 - CI runs the same checks on every pull request, but nothing is applied and CI has no AWS access. Provider versions are not locked, so a new provider release can make CI fail on unchanged code (ADR-0006).
 - Not tested against real AWS yet.

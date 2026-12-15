@@ -2,7 +2,9 @@
 
 How to make the changes this repository expects, step by step. Every change goes through a pull
 request, and the three required checks (Terraform validate, which also runs the module tests,
-Checkov policy check, and Conftest plan check) must be green before merge. If a check is red, see the
+Checkov policy check, and Conftest plan check) must be green before merge. The `Secret scan` and
+`TFLint` jobs run on every pull request too; they block a merge once they are added to the required
+checks of the `protect-main` ruleset. If a check is red, see the
 [policy-check playbook](playbook-policy-check.md).
 
 All commands are PowerShell, run from the repository root. None of them needs an AWS account.
@@ -51,13 +53,14 @@ All commands are PowerShell, run from the repository root. None of them needs an
    .\scripts\validate.ps1 -Check
    .\scripts\test-modules.ps1
    .\scripts\docs.ps1 -Check
+   .\scripts\lint.ps1
    .\scripts\secrets-check.ps1
    .\scripts\policy-check.ps1
    .\scripts\plan-check.ps1
    ```
 
    Expected endings: `All modules are valid.`, `All module tests passed.`,
-   `All module READMEs are up to date.`, `No secrets found.`,
+   `All module READMEs are up to date.`, `No lint problems found.`, `No secrets found.`,
    `All policy checks behave as expected.` and `All plan checks behave as expected.` If `docs.ps1 -Check` says a README is out of date, run
    `.\scripts\docs.ps1` once and commit the result. The `validate`
    output must contain a `== validate: <name> ==` line for the new module, and the test output a
@@ -154,6 +157,38 @@ it, so this is done by hand, when a new release is wanted.
    file is possible: deal with it as in "If the secret scan reports something" in
    [CONTRIBUTING.md](../CONTRIBUTING.md), do not hide it.
 5. Open the pull request as in SOP-1, steps 8 and 9.
+
+## SOP-6: Update TFLint and its AWS plugin
+
+TFLint has two parts, pinned in two places (ADR-0012). Dependabot reads neither, so this is done by
+hand, when a new release is wanted. Both need a release that is at least two weeks old (SOP-3).
+
+**The TFLint image** (`$image` in `scripts/lint.ps1`):
+
+1. List the tags and find the highest version number yourself (Git sorts them as text):
+
+   ```
+   git ls-remote --tags --refs https://github.com/terraform-linters/tflint | ForEach-Object { ($_ -split "`t")[1] -replace 'refs/tags/','' } | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' } | Sort-Object { [version]$_.TrimStart('v') } | Select-Object -Last 5
+   ```
+2. Read the digest and check the version on your laptop (Docker Desktop must be running):
+
+   ```
+   docker pull ghcr.io/terraform-linters/tflint:<version>
+   docker inspect --format "{{index .RepoDigests 0}}" ghcr.io/terraform-linters/tflint:<version>
+   docker run --rm ghcr.io/terraform-linters/tflint:<version> --version
+   ```
+
+   The `sha256:...` part of the second line is the digest. The third line must print the version
+   you asked for.
+3. Put the new digest in `$image` in `scripts/lint.ps1`, and the version in the comment above it.
+
+**The AWS plugin** (`version` in `.tflint.hcl`): list the tags of
+`https://github.com/terraform-linters/tflint-ruleset-aws` the same way, and put the new version
+(without the `v`) in the `aws` plugin block.
+
+Then run `.\scripts\lint.ps1`. It must end with `No lint problems found.` A new version can add
+rules, so a new finding in old code is possible: fix the code, or turn the rule off in
+`.tflint.hcl` with a comment that says why. Open the pull request as in SOP-1, steps 8 and 9.
 
 ## Rules that apply to every change
 
