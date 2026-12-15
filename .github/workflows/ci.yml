@@ -78,11 +78,12 @@ jobs:
           .venv/bin/pip install -r requirements-dev.txt
 
       # The same generic hooks as on the laptop. terraform-fmt and module-docs are skipped here
-      # because the validate job already does both. This step lives in the Checkov job because it
-      # needs the same Python environment; the job name is a compromise (ADR-0010).
+      # because the validate job already does both, and secrets-check because the secrets job
+      # does it (ADR-0011). This step lives in the Checkov job because it needs the same Python
+      # environment; the job name is a compromise (ADR-0010).
       - name: Pre-commit hooks (whitespace, YAML, private keys, large files)
         env:
-          SKIP: terraform-fmt,module-docs
+          SKIP: terraform-fmt,module-docs,secrets-check
         run: .venv/bin/pre-commit run --all-files --show-diff-on-failure
 
       - name: Baseline check (dummy-env must pass, violations must be rejected)
@@ -125,3 +126,20 @@ jobs:
       - name: Rego tests, then plan and check the Owner tag rule
         shell: pwsh
         run: ./scripts/plan-check.ps1
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # gitleaks from a Docker image pinned by digest. The script tests the scanner with a fake
+      # key first, then scans every file in the repository. Docker is preinstalled on the runner.
+      # See ADR-0011.
+      - name: Self-test, then scan for secrets
+        shell: pwsh
+        run: ./scripts/secrets-check.ps1

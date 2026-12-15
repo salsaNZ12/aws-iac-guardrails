@@ -28,13 +28,14 @@ then run on every commit and push.
    .\scripts\validate.ps1 -Check
    .\scripts\test-modules.ps1
    .\scripts\docs.ps1 -Check
+   .\scripts\secrets-check.ps1
    .\scripts\policy-check.ps1
    .\scripts\plan-check.ps1
    ```
 
    `.\.venv\Scripts\pre-commit run --all-files` runs the hooks by hand.
 
-   `plan-check.ps1` and `docs.ps1` need Docker Desktop. If you changed a variable or an output, run
+   `plan-check.ps1`, `docs.ps1` and `secrets-check.ps1` need Docker Desktop. If you changed a variable or an output, run
    `.\scripts\docs.ps1` (without `-Check`) first: it rewrites the tables in the module README.
 4. If you change a module default or input, change its test in `modules/<name>/tests/` too.
 5. Add an entry to `CHANGELOG.md` under `[Unreleased]`.
@@ -61,7 +62,19 @@ not add an inline `#checkov:skip` comment (CI rejects it). Add an entry to
 [ADR-0007](docs/adr/0007-policy-exceptions.md) and the playbook. An exception has an owner, a
 reason, an approver, and an end date within 90 days.
 
+## If the secret scan reports something
+
+`secrets-check.ps1` (and the `secrets-check` hook) stops when gitleaks finds something that looks
+like a secret. The output shows the file, the line and the rule, and never the value. Remove it
+from the file. If it is a real key, or it was ever pushed, revoke it first: deleting the line does
+not remove it from Git history. There is no allowlist. A false positive is handled by writing an
+ADR that says what is allowed and why (ADR-0011), not by switching the scan off. To skip the hook
+once, for example when Docker is off, run `$env:SKIP = "secrets-check"` before `git commit`. CI
+scans anyway.
+
 ## What CI requires
 
 Three checks must be green before a merge: Terraform validate (which also runs the module tests and the generated-docs check),
-Checkov policy check, and Conftest plan check. Nothing in CI has AWS access, and nothing is applied.
+Checkov policy check, and Conftest plan check. A fourth job, Secret scan (ADR-0011), runs gitleaks
+on every pull request. It blocks a merge once it is added to the required checks of the
+`protect-main` ruleset. Nothing in CI has AWS access, and nothing is applied.
