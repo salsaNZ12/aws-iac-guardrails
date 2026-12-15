@@ -9,7 +9,16 @@
 # Needs Terraform and Docker Desktop. Run from anywhere:  .\scripts\plan-check.ps1
 
 $ErrorActionPreference = 'Stop'
+
+# Stops early with a clear message when Docker Desktop is not running.
+function Assert-DockerRunning {
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { & docker info *> $null; $ok = ($LASTEXITCODE -eq 0) } catch { $ok = $false } finally { $ErrorActionPreference = $previous }
+    if (-not $ok) { throw 'Docker is not running. Start Docker Desktop, wait until it says "Engine running", then run this script again.' }
+}
 $root = Split-Path -Parent $PSScriptRoot
+Assert-DockerRunning
 $planDir = Join-Path $root '.plan'
 . (Join-Path $PSScriptRoot 'exceptions.ps1')
 $exceptionsFile = Join-Path (Join-Path $root 'policies') 'exceptions.json'

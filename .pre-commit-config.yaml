@@ -1,0 +1,38 @@
+# Local checks that run before a commit and before a push. Install once with:
+#   .\.venv\Scripts\pre-commit install
+# They are a convenience: CI runs the same checks and is what blocks a merge.
+# See docs/adr/0010-pre-commit-hooks.md.
+default_install_hook_types: [pre-commit, pre-push]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: [--maxkb=500]
+
+  - repo: local
+    hooks:
+      # Formats Terraform files. Needs the terraform command on the PATH.
+      - id: terraform-fmt
+        name: terraform fmt
+        entry: terraform fmt -recursive
+        language: system
+        files: \.(tf|tfvars|tftest\.hcl)$
+        pass_filenames: false
+
+      # Fails when a module README is out of date. Needs Docker Desktop, so it runs on push only.
+      - id: module-docs
+        name: module docs are up to date
+        entry: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/docs.ps1 -Check
+        language: system
+        files: ^modules/
+        pass_filenames: false
+        stages: [pre-push]

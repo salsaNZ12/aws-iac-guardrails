@@ -99,7 +99,8 @@ but not enforced (ADR-0004).
 
 ## SOP-3: Update CI dependencies (Dependabot pull requests)
 
-Actions in `.github/workflows/ci.yml` are pinned to a full commit SHA, with the version in a
+Hook revisions in `.pre-commit-config.yaml` are pinned to a full commit SHA the same way; Dependabot
+opens those pull requests too. Actions in `.github/workflows/ci.yml` are pinned to a full commit SHA, with the version in a
 comment (ADR-0006). Dependabot opens the update pull requests.
 
 1. Open the pull request and check that all three required checks are green.

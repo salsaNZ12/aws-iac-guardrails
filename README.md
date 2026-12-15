@@ -82,8 +82,14 @@ Needs Git, Terraform, Python 3.11 or newer, and Docker Desktop.
 python -m venv .venv
 .\.venv\Scripts\pip install -r requirements-dev.txt
 .\.venv\Scripts\python -m checkov.main --version
+.\.venv\Scripts\pre-commit install
 docker run --rm openpolicyagent/conftest --version
 ```
+
+`pre-commit install` adds Git hooks: whitespace, YAML, private-key and large-file checks and
+`terraform fmt` before each commit, and the module-docs check before each push. Run all of them
+by hand with `.\.venv\Scripts\pre-commit run --all-files`. CI runs the same generic checks, so the
+hooks are a convenience, not the gate. See [ADR-0010](docs/adr/0010-pre-commit-hooks.md).
 
 Check that the modules and the example environment are formatted and valid (no AWS account needed):
 

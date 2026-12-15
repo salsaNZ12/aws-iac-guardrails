@@ -1,2 +1,3 @@
-# Tools used by the policy checks. Pinned so results can be repeated.
+# Tools used by the checks. Pinned so results can be repeated.
 checkov==3.4.14
+pre-commit==4.7.0

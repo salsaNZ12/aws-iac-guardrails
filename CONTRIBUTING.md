@@ -14,7 +14,8 @@ the policy-check procedure is in [docs/playbook-policy-check.md](docs/playbook-p
 ## Set up
 
 Follow "Set up on Windows (PowerShell)" in the [README](README.md). No AWS account is needed for
-any check in this repository.
+any check in this repository. Run `pre-commit install` once (it is in that section); the hooks
+then run on every commit and push.
 
 ## Make a change
 
@@ -30,6 +31,8 @@ any check in this repository.
    .\scripts\policy-check.ps1
    .\scripts\plan-check.ps1
    ```
+
+   `.\.venv\Scripts\pre-commit run --all-files` runs the hooks by hand.
 
    `plan-check.ps1` and `docs.ps1` need Docker Desktop. If you changed a variable or an output, run
    `.\scripts\docs.ps1` (without `-Check`) first: it rewrites the tables in the module README.

@@ -77,6 +77,14 @@ jobs:
           python -m venv .venv
           .venv/bin/pip install -r requirements-dev.txt
 
+      # The same generic hooks as on the laptop. terraform-fmt and module-docs are skipped here
+      # because the validate job already does both. This step lives in the Checkov job because it
+      # needs the same Python environment; the job name is a compromise (ADR-0010).
+      - name: Pre-commit hooks (whitespace, YAML, private keys, large files)
+        env:
+          SKIP: terraform-fmt,module-docs
+        run: .venv/bin/pre-commit run --all-files --show-diff-on-failure
+
       - name: Baseline check (dummy-env must pass, violations must be rejected)
         shell: pwsh
         run: ./scripts/policy-check.ps1
