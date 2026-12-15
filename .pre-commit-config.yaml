@@ -36,3 +36,14 @@ repos:
         files: ^modules/
         pass_filenames: false
         stages: [pre-push]
+
+      # Scans every tracked and new file for secrets with gitleaks, from a pinned Docker image.
+      # Needs Docker Desktop. Runs before each commit so a secret never enters Git history.
+      # To skip once (for example when Docker is off): $env:SKIP = "secrets-check"; git commit ...
+      - id: secrets-check
+        name: secret scan (gitleaks)
+        entry: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/secrets-check.ps1
+        language: system
+        always_run: true
+        pass_filenames: false
+        stages: [pre-commit]

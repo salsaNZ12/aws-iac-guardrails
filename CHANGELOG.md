@@ -40,6 +40,8 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - ADR-0008: modules are tested with `terraform test` and a mocked provider.
 - Generated module docs: `.terraform-docs.yml` and `scripts/docs.ps1` fill the Requirements, Inputs, Outputs and Resources tables of every module README from the code with terraform-docs (pinned by digest). `docs.ps1 -Check` runs in the `Terraform validate` job and fails when a README is out of date.
 - ADR-0009: module docs are generated from the code.
+- Secret scan: `scripts/secrets-check.ps1` runs gitleaks from a Docker image pinned by digest. It first proves the scanner works (a fake access key built at run time must be found, a clean file must pass), then scans every tracked and new file. It runs as a `secrets-check` pre-commit hook and as the `Secret scan` job in CI.
+- ADR-0011: secret scanning with gitleaks, from a pinned image.
 
 ### Changed
 - `scripts/validate.ps1`: new `-Check` switch (fails on unformatted files instead of rewriting them), and tool errors are printed.
@@ -56,3 +58,5 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - Module READMEs: the hand-written Inputs and Outputs tables are replaced by generated ones. `docs/sop.md` gets the docs step in SOP-1 and a new SOP-4 for updating the terraform-docs image.
 - Pre-commit hooks (`.pre-commit-config.yaml`, ADR-0010): whitespace, end of file, YAML, merge conflict, case conflict, private key and large file checks, `terraform fmt` on commit, and the module-docs check on push. The generic hooks also run in CI. Dependabot keeps the hook revisions up to date.
 - `docs.ps1` and `plan-check.ps1` stop with a clear message when Docker Desktop is not running.
+- `docs/sop.md`: SOP-1 runs the secret scan, a new SOP-5 says how to update the gitleaks image, and the rules say that a pushed secret is revoked, not only deleted.
+- `.github/workflows/ci.yml`: the generic pre-commit step skips `secrets-check`, because the `Secret scan` job runs it.

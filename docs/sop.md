@@ -51,13 +51,14 @@ All commands are PowerShell, run from the repository root. None of them needs an
    .\scripts\validate.ps1 -Check
    .\scripts\test-modules.ps1
    .\scripts\docs.ps1 -Check
+   .\scripts\secrets-check.ps1
    .\scripts\policy-check.ps1
    .\scripts\plan-check.ps1
    ```
 
    Expected endings: `All modules are valid.`, `All module tests passed.`,
-   `All module READMEs are up to date.`, `All policy checks behave as expected.` and
-   `All plan checks behave as expected.` If `docs.ps1 -Check` says a README is out of date, run
+   `All module READMEs are up to date.`, `No secrets found.`,
+   `All policy checks behave as expected.` and `All plan checks behave as expected.` If `docs.ps1 -Check` says a README is out of date, run
    `.\scripts\docs.ps1` once and commit the result. The `validate`
    output must contain a `== validate: <name> ==` line for the new module, and the test output a
    `== test: <name> ==` line. If either is missing, the script is not covering the module yet and
@@ -127,9 +128,37 @@ is done by hand, when a new release is wanted.
    and that change belongs in the same pull request.
 5. Open the pull request as in SOP-1, steps 8 and 9.
 
+## SOP-5: Update the gitleaks image
+
+The image in `scripts/secrets-check.ps1` is pinned by digest (ADR-0011). Dependabot does not read
+it, so this is done by hand, when a new release is wanted.
+
+1. Pick a release that is at least two weeks old, as in SOP-3. To list the tags, run
+   `git ls-remote --tags --refs https://github.com/gitleaks/gitleaks "v8.*"`. Git sorts them as
+   text, not by version, and the list contains test tags such as `v8.15.1-test`, so find the
+   highest version number yourself.
+2. Read the digest and check the version on your laptop (Docker Desktop must be running):
+
+   ```
+   docker pull ghcr.io/gitleaks/gitleaks:<version>
+   docker inspect --format "{{index .RepoDigests 0}}" ghcr.io/gitleaks/gitleaks:<version>
+   docker run --rm ghcr.io/gitleaks/gitleaks:<version> version
+   ```
+
+   The `sha256:...` part of the second line is the digest. The third line must print the version
+   you asked for.
+3. Put the new digest in `$image` in `scripts/secrets-check.ps1`, and the version in the comment
+   above it.
+4. Run `.\scripts\secrets-check.ps1`. Both self-test lines must say `PASS`, and the scan must find
+   nothing. A new version can change what the default rules match, so a new finding in an old
+   file is possible: deal with it as in "If the secret scan reports something" in
+   [CONTRIBUTING.md](../CONTRIBUTING.md), do not hide it.
+5. Open the pull request as in SOP-1, steps 8 and 9.
+
 ## Rules that apply to every change
 
-- No `*.tfstate`, `*.tfvars`, `.env` or access keys in Git, ever.
+- No `*.tfstate`, `*.tfvars`, `.env` or access keys in Git, ever. A key that was pushed is revoked
+  first, because deleting it from the file does not remove it from Git history.
 - Never merge with a red required check, and never remove a required check to get a merge through.
 - Numbers and claims in documents must come from something that was actually run.
 - Every policy decision gets an ADR, written when the decision is made.

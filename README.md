@@ -70,6 +70,7 @@ account (ADR-0008), and the comparison of static scanning against plan scanning
 | Infrastructure as code | Terraform (OpenTofu compatibility is a later question, see ADR-0001) |
 | Policy check on `.tf` files | [Checkov](https://www.checkov.io/) |
 | Policy check on the plan | [Conftest](https://www.conftest.dev/) (Open Policy Agent, Rego) |
+| Secret scan | [gitleaks](https://github.com/gitleaks/gitleaks), from its Docker image (ADR-0011) |
 
 Everything is open source. The reasons and the alternatives are in
 [ADR-0001](docs/adr/0001-tool-choices.md).
@@ -86,10 +87,12 @@ python -m venv .venv
 docker run --rm openpolicyagent/conftest --version
 ```
 
-`pre-commit install` adds Git hooks: whitespace, YAML, private-key and large-file checks and
-`terraform fmt` before each commit, and the module-docs check before each push. Run all of them
-by hand with `.\.venv\Scripts\pre-commit run --all-files`. CI runs the same generic checks, so the
-hooks are a convenience, not the gate. See [ADR-0010](docs/adr/0010-pre-commit-hooks.md).
+`pre-commit install` adds Git hooks: whitespace, YAML, private-key and large-file checks,
+`terraform fmt` and a secret scan (needs Docker Desktop) before each commit, and the module-docs
+check before each push. Run all of them by hand with `.\.venv\Scripts\pre-commit run --all-files`.
+CI runs the same checks, so the hooks are a convenience, not the gate. See
+[ADR-0010](docs/adr/0010-pre-commit-hooks.md) and
+[ADR-0011](docs/adr/0011-secret-scanning-with-gitleaks.md).
 
 Check that the modules and the example environment are formatted and valid (no AWS account needed):
 
@@ -110,6 +113,13 @@ Generate the tables in the module READMEs from the code (needs Docker Desktop, n
 ```
 .\scripts\docs.ps1           # rewrite the tables
 .\scripts\docs.ps1 -Check    # only report a README that is out of date (what CI runs)
+```
+
+Scan for secrets such as access keys (needs Docker Desktop, no AWS account). The script proves the
+scanner works with a fake key first, then scans every tracked and new file:
+
+```
+.\scripts\secrets-check.ps1
 ```
 
 Run the policy checks (no AWS account needed). The example environment must pass, and every
@@ -152,6 +162,8 @@ it has no package in winget. Terraform 1.17.2 was used while writing this.
   real AWS account.
 - The module tests use a mocked AWS provider. They prove the module's own logic, not that AWS
   accepts the result. The IAM policy documents the modules build are not asserted (ADR-0008).
+- The secret scan reads the files as they are now. It does not search Git history, so a secret that
+  was committed and later deleted is not found (ADR-0011).
 - AWS only. Multi-cloud is out of scope.
 - CI runs the same checks on every pull request, but nothing is applied and CI has no AWS access. Provider versions are not locked, so a new provider release can make CI fail on unchanged code (ADR-0006).
 - Not tested against real AWS yet.
