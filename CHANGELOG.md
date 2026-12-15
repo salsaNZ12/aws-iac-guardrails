@@ -54,3 +54,5 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - Module `ecs-service`: an image with no tag (for example `nginx`) is now rejected, because it is pulled as `latest`. A tag other than `latest` or a digest is accepted. Found by the module tests, which now cover it.
 - `docs/sop.md`: SOP-1 gets a step for the module tests, and the checks list includes `test-modules.ps1`.
 - Module READMEs: the hand-written Inputs and Outputs tables are replaced by generated ones. `docs/sop.md` gets the docs step in SOP-1 and a new SOP-4 for updating the terraform-docs image.
+- Pre-commit hooks (`.pre-commit-config.yaml`, ADR-0010): whitespace, end of file, YAML, merge conflict, case conflict, private key and large file checks, `terraform fmt` on commit, and the module-docs check on push. The generic hooks also run in CI. Dependabot keeps the hook revisions up to date.
+- `docs.ps1` and `plan-check.ps1` stop with a clear message when Docker Desktop is not running.

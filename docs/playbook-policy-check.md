@@ -17,8 +17,8 @@ On the pull request, open the failed check, then the step with the red cross, an
 
 | Red check in CI | Script behind it | Where to look |
 |---|---|---|
-| `Terraform validate` | `scripts/validate.ps1 -Check` | Playbook A |
-| `Checkov policy check` | `scripts/policy-check.ps1` | Playbook B |
+| `Terraform validate` | `scripts/validate.ps1 -Check`, `scripts/test-modules.ps1`, `scripts/docs.ps1 -Check` | Playbook A |
+| `Checkov policy check` | `scripts/policy-check.ps1` and `pre-commit run --all-files` | Playbook B |
 | `Conftest plan check` | `scripts/plan-check.ps1` | Playbook C |
 
 To reproduce on your machine, run the same script from the repository root (Docker Desktop must
@@ -26,6 +26,9 @@ be running for C):
 
 ```
 .\scripts\validate.ps1 -Check
+.\scripts\test-modules.ps1
+.\scripts\docs.ps1 -Check
+.\.venv\Scripts\pre-commit run --all-files
 .\scripts\policy-check.ps1
 .\scripts\plan-check.ps1
 ```
@@ -37,6 +40,9 @@ be running for C):
 | The log lists unformatted files | A file is not in `terraform fmt` style. CI only reports it, it does not rewrite files. | Run `.\scripts\validate.ps1` (it formats), commit the result. |
 | `Error:` from `terraform validate` with a file and line | A real mistake in the configuration | Fix that line. Run `validate.ps1` again. |
 | `terraform init` fails, provider download errors | Network problem, or a new provider release | Re-run the check once. If it fails again on code you did not change, see "Known causes outside your code". |
+
+| A test fails in `test-modules.ps1` output (`fail`, with a run name and an assertion message) | A module default or input changed and its test in `modules/<name>/tests/` was not updated, or the change is a real regression | Decide which is right. If the new behaviour is intended, change the test in the same pull request. If not, fix the module. |
+| `FAIL  <module> README is out of date` from `docs.ps1 -Check` | A variable, output or resource changed and the generated tables were not rewritten | Run `.\scripts\docs.ps1` and commit the changed README. |
 
 ## Playbook B: `Checkov policy check`
 
@@ -52,6 +58,8 @@ decide pass or fail. (Reason: ADR-0004.)
 | `FAIL  EXC-... expired on ...` or another `EXC-...` error | The exception file is invalid or an exception ran out | See "Policy exceptions" below. |
 | `FAIL  inline Checkov skip at ...` | A `#checkov:skip` comment is in `modules/` or `examples/` | Remove it. Use `policies/exceptions.json`, or fix the cause. |
 | `FAIL  ... exception tests failed` | The exceptions mechanism itself is broken | You changed `scripts/exceptions*.ps1`. Fix the code or the test. |
+| The step "Pre-commit hooks" fails and prints a diff (`trailing-whitespace`, `end-of-file-fixer`) | A file has trailing spaces or no final newline. CI only reports it. | Run `.\.venv\Scripts\pre-commit run --all-files` on your laptop (it fixes the files), then commit. |
+| The step "Pre-commit hooks" fails on `detect-private-key` or `check-added-large-files` | A private key block or a file over 500 KB was committed | Remove it from the commit and from history before pushing. If a key was ever pushed, treat it as leaked and replace it. |
 
 The step `Full scan for the Security tab` never fails the build (`--soft-fail`). Its findings are
 the hardening backlog, not a failure. If only the upload step fails on a pull request from a fork,

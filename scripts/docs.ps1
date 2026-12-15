@@ -18,6 +18,15 @@ $image = 'quay.io/terraform-docs/terraform-docs@sha256:7b2a74a2b9a9e6af41200335d
 $begin = '<!-- BEGIN_TF_DOCS -->'
 $end = '<!-- END_TF_DOCS -->'
 
+# Stops early with a clear message when Docker Desktop is not running.
+function Assert-DockerRunning {
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { & docker info *> $null; $ok = ($LASTEXITCODE -eq 0) } catch { $ok = $false } finally { $ErrorActionPreference = $previous }
+    if (-not $ok) { throw 'Docker is not running. Start Docker Desktop, wait until it says "Engine running", then run this script again.' }
+}
+Assert-DockerRunning
+
 # Runs terraform-docs on one module and returns the tables (standard output only). The repository
 # is mounted read-only, so the tool cannot change any file.
 function Invoke-TerraformDocs([string]$Module) {
