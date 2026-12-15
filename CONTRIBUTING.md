@@ -26,11 +26,13 @@ any check in this repository.
    ```
    .\scripts\validate.ps1 -Check
    .\scripts\test-modules.ps1
+   .\scripts\docs.ps1 -Check
    .\scripts\policy-check.ps1
    .\scripts\plan-check.ps1
    ```
 
-   `plan-check.ps1` needs Terraform and Docker Desktop.
+   `plan-check.ps1` and `docs.ps1` need Docker Desktop. If you changed a variable or an output, run
+   `.\scripts\docs.ps1` (without `-Check`) first: it rewrites the tables in the module README.
 4. If you change a module default or input, change its test in `modules/<name>/tests/` too.
 5. Add an entry to `CHANGELOG.md` under `[Unreleased]`.
 6. If you made a decision with alternatives, write an ADR in `docs/adr/` (copy the shape of an
@@ -58,5 +60,5 @@ reason, an approver, and an end date within 90 days.
 
 ## What CI requires
 
-Three checks must be green before a merge: Terraform validate (which also runs the module tests),
+Three checks must be green before a merge: Terraform validate (which also runs the module tests and the generated-docs check),
 Checkov policy check, and Conftest plan check. Nothing in CI has AWS access, and nothing is applied.

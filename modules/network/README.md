@@ -23,22 +23,47 @@ module "network" {
 }
 ```
 
+<!-- BEGIN_TF_DOCS -->
+
+## Requirements
+
+| Name | Version |
+| ---- | ------- |
+| terraform | >= 1.9 |
+| aws | ~> 6.0 |
+
+## Resources
+
+| Name | Type |
+| ---- | ---- |
+| [aws_default_security_group.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/default_security_group) | resource |
+| [aws_internet_gateway.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/internet_gateway) | resource |
+| [aws_route_table.private](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table) | resource |
+| [aws_route_table.public](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table) | resource |
+| [aws_route_table_association.private](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table_association) | resource |
+| [aws_route_table_association.public](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table_association) | resource |
+| [aws_subnet.private](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/subnet) | resource |
+| [aws_subnet.public](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/subnet) | resource |
+| [aws_vpc.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc) | resource |
+
 ## Inputs
 
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `name` | string | required | Name prefix, 1 to 32 characters (`a-z`, `0-9`, `-`) |
-| `owner` | string | required | Written to the `Owner` tag |
-| `cidr_block` | string | `10.0.0.0/16` | VPC range, prefix length /16 to /20 |
-| `az_count` | number | `2` | Availability zones used (2 or 3) |
-| `availability_zones` | list(string) | `null` | Zone names to use. Null picks the first `az_count` zones of the region. Naming them lets a plan run without AWS access. |
-| `tags` | map(string) | `{}` | Extra tags |
+| Name | Description | Type | Default | Required |
+| ---- | ----------- | ---- | ------- | :------: |
+| name | Name prefix for every resource in the network, for example "demo". | `string` | n/a | yes |
+| owner | Who is responsible for these resources. Written to the Owner tag. | `string` | n/a | yes |
+| availability\_zones | Availability zone names to use, for example ["ap-southeast-2a", "ap-southeast-2b"]. Null picks the first az\_count zones of the region. Naming them makes a plan repeatable and lets it run without access to AWS. | `list(string)` | `null` | no |
+| az\_count | How many availability zones to spread subnets over (one public and one private subnet per zone). | `number` | `2` | no |
+| cidr\_block | IPv4 range of the VPC. Must be between /16 and /20 so it can be split into /24 to /28 subnets. | `string` | `"10.0.0.0/16"` | no |
+| tags | Extra tags for every resource. Owner and ManagedBy are always added. | `map(string)` | `{}` | no |
 
 ## Outputs
 
 | Name | Description |
-|---|---|
-| `vpc_id` | ID of the VPC |
-| `vpc_cidr_block` | IPv4 range of the VPC |
-| `public_subnet_ids` | Public subnet IDs |
-| `private_subnet_ids` | Private subnet IDs |
+| ---- | ----------- |
+| private\_subnet\_ids | IDs of the private subnets, one per availability zone. |
+| public\_subnet\_ids | IDs of the public subnets, one per availability zone. |
+| vpc\_cidr\_block | IPv4 range of the VPC. |
+| vpc\_id | ID of the VPC. |
+
+<!-- END_TF_DOCS -->

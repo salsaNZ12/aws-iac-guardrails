@@ -41,35 +41,58 @@ module "api" {
 }
 ```
 
+<!-- BEGIN_TF_DOCS -->
+
+## Requirements
+
+| Name | Version |
+| ---- | ------- |
+| terraform | >= 1.9 |
+| aws | ~> 6.0 |
+
+## Resources
+
+| Name | Type |
+| ---- | ---- |
+| [aws_cloudwatch_log_group.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_log_group) | resource |
+| [aws_ecs_cluster.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ecs_cluster) | resource |
+| [aws_ecs_service.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ecs_service) | resource |
+| [aws_ecs_task_definition.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ecs_task_definition) | resource |
+| [aws_iam_role.execution](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
+| [aws_iam_role_policy.read_secrets](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
+| [aws_iam_role_policy_attachment.execution](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
+
 ## Inputs
 
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `name` | string | required | Cluster, task and service name |
-| `owner` | string | required | Written to the `Owner` tag |
-| `image` | string | required | Image with a specific tag (not `latest`) or a digest |
-| `container_port` | number | required | Port the container listens on |
-| `subnet_ids` | list(string) | required | Subnets for the tasks |
-| `security_group_ids` | list(string) | required | Security groups for the tasks |
-| `assign_public_ip` | bool | `false` | Public IP for each task |
-| `target_group_arn` | string | `null` | Load balancer target group |
-| `health_check_grace_period_seconds` | number | `60` | Used only with a target group |
-| `desired_count` | number | `1` | Number of tasks |
-| `cpu` | number | `256` | Task CPU units |
-| `memory` | number | `512` | Task memory, MiB |
-| `cpu_architecture` | string | `X86_64` | `X86_64` or `ARM64` |
-| `read_only_root_filesystem` | bool | `true` | Read-only root filesystem |
-| `environment` | map(string) | `{}` | Plain environment variables |
-| `secrets` | map(string) | `{}` | Variable name to secret ARN |
-| `log_retention_days` | number | `30` | Log retention |
-| `container_insights` | bool | `false` | CloudWatch Container Insights |
-| `tags` | map(string) | `{}` | Extra tags |
+| Name | Description | Type | Default | Required |
+| ---- | ----------- | ---- | ------- | :------: |
+| container\_port | Port the container listens on. | `number` | n/a | yes |
+| image | Container image including a specific tag or a digest, for example "123456789012.dkr.ecr.ap-southeast-2.amazonaws.com/app:1.0.0". | `string` | n/a | yes |
+| name | Name of the cluster, task and service, for example "demo-api". | `string` | n/a | yes |
+| owner | Who is responsible for this service. Written to the Owner tag. | `string` | n/a | yes |
+| security\_group\_ids | Security groups for the tasks. Allow the container port from the load balancer only. | `list(string)` | n/a | yes |
+| subnet\_ids | Subnets for the tasks. | `list(string)` | n/a | yes |
+| assign\_public\_ip | Give each task a public IP. Without a NAT gateway or VPC endpoints, tasks in public subnets need this to pull the image. | `bool` | `false` | no |
+| container\_insights | Turn on CloudWatch Container Insights for the cluster. Adds CloudWatch cost. | `bool` | `false` | no |
+| cpu | Task CPU units (256, 512, 1024, ...). Must be a valid Fargate pair with memory. | `number` | `256` | no |
+| cpu\_architecture | CPU architecture of the image. | `string` | `"X86_64"` | no |
+| desired\_count | How many tasks to run. | `number` | `1` | no |
+| environment | Plain environment variables. Never put secrets here. | `map(string)` | `{}` | no |
+| health\_check\_grace\_period\_seconds | Seconds to ignore failing load balancer health checks after a task starts. Used only with target\_group\_arn. | `number` | `60` | no |
+| log\_retention\_days | Days to keep container logs. | `number` | `30` | no |
+| memory | Task memory in MiB. Must be a valid Fargate pair with cpu. | `number` | `512` | no |
+| read\_only\_root\_filesystem | Mount the container's root filesystem read-only. Turn off only if the image must write to it. | `bool` | `true` | no |
+| secrets | Secrets as a map of environment variable name to the ARN of an AWS Secrets Manager secret or SSM parameter. | `map(string)` | `{}` | no |
+| tags | Extra tags. Owner and ManagedBy are always added. | `map(string)` | `{}` | no |
+| target\_group\_arn | Load balancer target group to register the tasks with. Null means no load balancer. | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
-|---|---|
-| `cluster_name` | ECS cluster name |
-| `service_name` | ECS service name |
-| `execution_role_arn` | Execution role ARN |
-| `log_group_name` | Log group name |
+| ---- | ----------- |
+| cluster\_name | Name of the ECS cluster. |
+| execution\_role\_arn | ARN of the task execution role. |
+| log\_group\_name | Name of the CloudWatch log group. |
+| service\_name | Name of the ECS service. |
+
+<!-- END_TF_DOCS -->

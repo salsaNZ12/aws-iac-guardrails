@@ -1,0 +1,21 @@
+# Settings for terraform-docs, used by scripts/docs.ps1 (see docs/adr/0009-generated-module-docs.md).
+# The tool prints the tables to the screen. The script puts them between the
+# BEGIN_TF_DOCS and END_TF_DOCS markers of each module's README.md.
+
+formatter: "markdown table"
+
+sections:
+  show:
+    - requirements
+    - inputs
+    - outputs
+    - resources
+
+sort:
+  enabled: true
+  by: required
+
+settings:
+  anchor: false
+  html: false
+  hide-empty: true

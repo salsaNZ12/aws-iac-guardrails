@@ -38,6 +38,8 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - `SECURITY.md`, `CONTRIBUTING.md`, `.github/CODEOWNERS` and a pull request template.
 - Module tests: `modules/*/tests/*.tftest.hcl` run `terraform test` with a mocked AWS provider (no AWS account), and `scripts/test-modules.ps1` runs them. CI runs them in the `Terraform validate` job.
 - ADR-0008: modules are tested with `terraform test` and a mocked provider.
+- Generated module docs: `.terraform-docs.yml` and `scripts/docs.ps1` fill the Requirements, Inputs, Outputs and Resources tables of every module README from the code with terraform-docs (pinned by digest). `docs.ps1 -Check` runs in the `Terraform validate` job and fails when a README is out of date.
+- ADR-0009: module docs are generated from the code.
 
 ### Changed
 - `scripts/validate.ps1`: new `-Check` switch (fails on unformatted files instead of rewriting them), and tool errors are printed.
@@ -51,3 +53,4 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - README: policy exceptions moved from planned to done.
 - Module `ecs-service`: an image with no tag (for example `nginx`) is now rejected, because it is pulled as `latest`. A tag other than `latest` or a digest is accepted. Found by the module tests, which now cover it.
 - `docs/sop.md`: SOP-1 gets a step for the module tests, and the checks list includes `test-modules.ps1`.
+- Module READMEs: the hand-written Inputs and Outputs tables are replaced by generated ones. `docs/sop.md` gets the docs step in SOP-1 and a new SOP-4 for updating the terraform-docs image.

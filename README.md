@@ -99,6 +99,13 @@ Run the module tests (a mocked AWS provider, so no AWS account is needed):
 .\scripts\test-modules.ps1 -Module network  # one module
 ```
 
+Generate the tables in the module READMEs from the code (needs Docker Desktop, no AWS account):
+
+```
+.\scripts\docs.ps1           # rewrite the tables
+.\scripts\docs.ps1 -Check    # only report a README that is out of date (what CI runs)
+```
+
 Run the policy checks (no AWS account needed). The example environment must pass, and every
 example in `examples/violations` must be rejected:
 
@@ -116,6 +123,8 @@ it has no package in winget. Terraform 1.17.2 was used while writing this.
 - [Policy-check playbook](docs/playbook-policy-check.md): what to do when a check is red.
 - [Checkov vs Conftest](docs/tool-comparison.md): what each tool saw in this repository, measured.
 - [Measurements](docs/measurements.md): what `dummy-env` contains, and how long the checks take.
+- Module READMEs: each module's Requirements, Inputs, Outputs and Resources tables are generated from
+  its code with [terraform-docs](https://terraform-docs.io/) (ADR-0009).
 - [Contributing](CONTRIBUTING.md): how a change is made and checked.
 - [Security policy](SECURITY.md): how to report a problem.
 
