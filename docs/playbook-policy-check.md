@@ -80,9 +80,14 @@ This job runs three things in order. Find which one printed `FAIL` or an error.
 
 ## Known causes outside your code
 
-- **Provider versions are not locked.** The lock file is ignored by Git (ADR-0006), so a new AWS
-  provider release can turn CI red on code nobody changed. Re-run once. If it stays red and your
-  diff is unrelated, compare with the last green run on `main` and write down what you found.
+- **Modules are not locked to a provider version.** The environments in `examples/` are (ADR-0013),
+  but the modules are validated and tested against the newest AWS provider their `~> 6.0`
+  constraint allows, so a new provider release can turn `Terraform validate` red on code nobody
+  changed. Re-run once. If it stays red and your diff is unrelated, compare with the last green
+  run on `main` and write down what you found. This is the early warning that the choice was made
+  for.
+- **`Check the provider lock files` fails.** An environment in `examples/` has no
+  `.terraform.lock.hcl`, or its constraint changed without the file. See SOP-7.
 - **Network timeouts to GitHub** on `git pull` or `git push`. Retry later or change network. This
   never changes what is committed locally.
 - **Scripts must end with an explicit `exit 0`.** CI runs them under `pwsh`, which otherwise

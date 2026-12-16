@@ -52,6 +52,7 @@ to a tag was exposed.
   resolves the newest AWS provider allowed by `~> 6.0`. A new provider release can make CI fail
   (a deprecation, a new validation) on code that did not change. That is a known trade-off, and it
   is how the `aws_region.id` warning was found. Committing the lock file is the alternative.
+  *Changed by ADR-0013: the environments in `examples/` are now locked. The modules still are not.*
 - Running Conftest in CI needs Docker Hub to be reachable. A pull-rate limit would show up as a
   failed `plan-check` job, not as a policy failure.
 - A required status check must have run at least once before GitHub lets it be selected in a

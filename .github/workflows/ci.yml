@@ -39,6 +39,13 @@ jobs:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
           terraform_wrapper: false
 
+      # Fails when an environment has no committed provider lock file, or the file no longer
+      # matches the configuration. It runs first, on the clean checkout, because the terraform init
+      # in the later steps could otherwise change the file without failing. See ADR-0013.
+      - name: Check the provider lock files
+        shell: pwsh
+        run: ./scripts/lock-providers.ps1 -Check
+
       - name: Check formatting and validate every module
         shell: pwsh
         run: ./scripts/validate.ps1 -Check

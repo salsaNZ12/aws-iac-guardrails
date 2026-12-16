@@ -71,6 +71,7 @@ account (ADR-0008), and the comparison of static scanning against plan scanning
 | Policy check on `.tf` files | [Checkov](https://www.checkov.io/) |
 | Policy check on the plan | [Conftest](https://www.conftest.dev/) (Open Policy Agent, Rego) |
 | Secret scan | [gitleaks](https://github.com/gitleaks/gitleaks), from its Docker image (ADR-0011) |
+| Provider versions | `.terraform.lock.hcl` in each environment under `examples/`, made by `scripts/lock-providers.ps1` (ADR-0013) |
 | Lint | [TFLint](https://github.com/terraform-linters/tflint) with the AWS rule set, from its Docker image (ADR-0012) |
 
 Everything is open source. The reasons and the alternatives are in
@@ -144,7 +145,7 @@ it has no package in winget. Terraform 1.17.2 was used while writing this.
 
 ## Documentation
 
-- [SOP](docs/sop.md): how to add a module, add a rule to the Checkov baseline, and update CI dependencies.
+- [SOP](docs/sop.md): how to add a module, add a rule to the Checkov baseline, and update CI dependencies and provider locks.
 - [Policy-check playbook](docs/playbook-policy-check.md): what to do when a check is red.
 - [Checkov vs Conftest](docs/tool-comparison.md): what each tool saw in this repository, measured.
 - [Measurements](docs/measurements.md): what `dummy-env` contains, and how long the checks take.
@@ -176,7 +177,7 @@ it has no package in winget. Terraform 1.17.2 was used while writing this.
 - TFLint downloads its AWS plugin on each run, so the plugin is pinned by version in `.tflint.hcl`,
   not by digest, and the lint needs internet access (ADR-0012). `examples/violations` is not linted.
 - AWS only. Multi-cloud is out of scope.
-- CI runs the same checks on every pull request, but nothing is applied and CI has no AWS access. Provider versions are not locked, so a new provider release can make CI fail on unchanged code (ADR-0006).
+- CI runs the same checks on every pull request, but nothing is applied and CI has no AWS access. The environments in `examples/` have their provider versions locked; the modules do not, on purpose, so a new provider release can still make the module checks fail on unchanged code (ADR-0013).
 - Not tested against real AWS yet.
 
 ## License

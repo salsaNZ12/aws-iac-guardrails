@@ -19,7 +19,8 @@ All commands are PowerShell, run from the repository root. None of them needs an
 
 2. **Create `modules/<name>/`** with the same files as the existing modules (copy the layout of
    `modules/s3-bucket`): `main.tf`, `variables.tf`, `outputs.tf`, `versions.tf` and `README.md`.
-   Do not commit `.terraform/` or `.terraform.lock.hcl`; `.gitignore` already excludes them.
+   Do not commit `.terraform/` or a `.terraform.lock.hcl` inside a module; `.gitignore` already
+   excludes them. Only the environments in `examples/` have a lock file (ADR-0013).
 
 3. **Make the safe choice the default.**
    - Options that weaken security (public access, no encryption, open ports) are either absent or
@@ -189,6 +190,34 @@ hand, when a new release is wanted. Both need a release that is at least two wee
 Then run `.\scripts\lint.ps1`. It must end with `No lint problems found.` A new version can add
 rules, so a new finding in old code is possible: fix the code, or turn the rule off in
 `.tflint.hcl` with a comment that says why. Open the pull request as in SOP-1, steps 8 and 9.
+
+## SOP-7: Update the provider lock files
+
+The environments in `examples/` keep their provider versions in `.terraform.lock.hcl` (ADR-0013).
+Modules have no lock file. A provider moves only in a pull request, in one of two ways.
+
+**A Dependabot pull request** (the `terraform` entry in `.github/dependabot.yml`): handle it as
+SOP-3. It opens only for releases that are at least 14 days old.
+
+**By hand**, for example after a new constraint in `versions.tf`, or to create the file for a new
+environment (a new folder in `examples/violations` needs one only if it has an
+`expected-messages.txt`, because only then does `plan-check.ps1` plan it):
+
+1. Start from a fresh branch: `git switch main; git pull; git switch -c chore/provider-lock`
+2. Run `.\scripts\lock-providers.ps1 -Upgrade` to move to the newest version the constraint allows,
+   or without `-Upgrade` to only create missing files. It needs internet access. After a changed
+   constraint always use `-Upgrade`, because Terraform refuses to keep a locked version that the
+   new constraint does not allow.
+3. Run `git --no-pager diff --stat`. Only `.terraform.lock.hcl` files may be listed. Read the
+   `version` line of the diff, and check that the version is at least two weeks old (SOP-3).
+4. Run the checks the new provider can affect: `.\scripts\lock-providers.ps1 -Check`,
+   `.\scripts\validate.ps1 -Check`, `.\scripts\test-modules.ps1`, `.\scripts\policy-check.ps1`
+   and `.\scripts\plan-check.ps1`.
+5. Add a line to `CHANGELOG.md`, and open the pull request as in SOP-1, steps 8 and 9.
+
+If `lock-providers.ps1 -Check` fails in CI, the cause is one of two things: an environment has no
+lock file (a new folder in `examples/`), or a constraint in `versions.tf` changed without the lock
+file. Run the script as in step 2 and commit the result.
 
 ## Rules that apply to every change
 
