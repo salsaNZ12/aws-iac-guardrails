@@ -219,6 +219,34 @@ If `lock-providers.ps1 -Check` fails in CI, the cause is one of two things: an e
 lock file (a new folder in `examples/`), or a constraint in `versions.tf` changed without the lock
 file. Run the script as in step 2 and commit the result.
 
+## SOP-8: Make a release
+
+Versions follow ADR-0014: one SemVer tag for the whole repository, made on `main` after a pull
+request. Replace `X.Y.Z` with the new version.
+
+1. Start from a fresh branch: `git switch main; git pull; git switch -c release/vX.Y.Z`
+2. In `CHANGELOG.md`:
+   - rename `## [Unreleased]` to `## [X.Y.Z] - <today, YYYY-MM-DD>`, and add a new empty
+     `## [Unreleased]` above it;
+   - update the two links at the bottom (`[Unreleased]` compares `vX.Y.Z...HEAD`, and the new
+     version links to its release);
+   - check that every change that can break a user starts with **Breaking:**. If one does and the
+     version is not a new major (from `1.0.0`), the version number is wrong.
+3. Open the pull request as in SOP-1, steps 8 and 9, with the title `chore(release): vX.Y.Z`.
+4. After the merge: `git switch main; git pull`. Check that `git log -1 --oneline` is the release
+   commit, then make the tag and push it:
+
+   ```
+   git tag -a vX.Y.Z -m "vX.Y.Z"
+   git push origin vX.Y.Z
+   ```
+5. On GitHub: Releases, Draft a new release, choose the tag, and paste the section of that version
+   from `CHANGELOG.md` as the text. Publish.
+6. Try the tag from outside the repository. In an empty folder, make a `main.tf` that calls one
+   module with `source = "git::https://github.com/salsaNZ12/aws-iac-guardrails.git//modules/s3-bucket?ref=vX.Y.Z"`
+   and run `terraform init -backend=false`. It must download the module. Do not run `apply`.
+7. Never move or delete a tag. If a release is wrong, fix it in a new patch version.
+
 ## Rules that apply to every change
 
 - No `*.tfstate`, `*.tfvars`, `.env` or access keys in Git, ever. A key that was pushed is revoked

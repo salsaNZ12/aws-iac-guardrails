@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows Keep a Changelog.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-16
+
+First release. Nothing in it has been applied to a real AWS account.
+
 ### Added
 - Repository scaffold: README, MIT license, `.gitignore`, `.gitattributes`, pinned
   `requirements-dev.txt`.
@@ -46,6 +50,7 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - ADR-0012: linting with TFLint.
 - Provider lock files: the environments in `examples/` commit their `.terraform.lock.hcl`, with checksums for Windows, Linux and macOS. `scripts/lock-providers.ps1` creates and upgrades them, and `-Check` runs first in the `Terraform validate` job. Dependabot gets a `terraform` entry with a 14-day cooldown.
 - ADR-0013: provider versions are locked in the environments, not in the modules.
+- ADR-0014: one version for the whole repository, released with a Git tag. `docs/sop.md` gets SOP-8 (make a release), and the README a Versions section.
 
 ### Changed
 - `.gitignore`: lock files stay ignored in modules, and are tracked in `examples/`.
@@ -68,3 +73,6 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - `.github/workflows/ci.yml`: the generic pre-commit step skips `secrets-check`, because the `Secret scan` job runs it.
 - `.github/workflows/ci.yml`: the generic pre-commit step also skips `tflint`, because the new `TFLint` job runs it.
 - `docs/sop.md`: SOP-1 runs the lint, and a new SOP-6 says how to update the TFLint image and the AWS plugin.
+
+[Unreleased]: https://github.com/salsaNZ12/aws-iac-guardrails/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/salsaNZ12/aws-iac-guardrails/releases/tag/v0.1.0
