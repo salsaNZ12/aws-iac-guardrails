@@ -233,8 +233,9 @@ request. Replace `X.Y.Z` with the new version.
    - check that every change that can break a user starts with **Breaking:**. If one does and the
      version is not a new major (from `1.0.0`), the version number is wrong.
 3. Open the pull request as in SOP-1, steps 8 and 9, with the title `chore(release): vX.Y.Z`.
-4. After the merge: `git switch main; git pull`. Check that `git log -1 --oneline` is the release
-   commit, then make the tag and push it:
+4. After the merge: `git switch main; git pull`. Check that `git log -1 --oneline` is the merge of the
+   release pull request (its title is "Merge pull request #N from ...release/vX.Y.Z"), then make the
+   tag and push it:
 
    ```
    git tag -a vX.Y.Z -m "vX.Y.Z"

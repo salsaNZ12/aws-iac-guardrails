@@ -63,3 +63,21 @@ owned and temporary.
   tool, or another environment, needs this ADR extended.
 - **The date is the UTC date of the machine that runs the check.**
 - **The file is JSON, so it has no comments.** The rules live here and in the playbook.
+
+## Tried on a real plan
+
+On 2026-12-16, on the maintainer's laptop (Windows PowerShell 5.1, Terraform, Docker Desktop), in a
+branch that was never committed. A resource without an Owner tag was added to `examples/dummy-env`
+(`aws_ecr_repository.trial`; the Checkov baseline has no check for it, so only Conftest sees it),
+and `plan-check.ps1` was run four times with a different exceptions file:
+
+| Case | Exceptions file | Result |
+|---|---|---|
+| A | empty | `dummy-env` rejected: `aws_ecr_repository.trial: the Owner tag is missing or empty` |
+| B | one valid entry for that resource | an `EXCEPT EXC-0001` line is printed, `dummy-env` passes, the script ends with success |
+| C | the same entry, expired the day before | `EXC-0001: expired on ...` and the original failure stands: 2 problems |
+| D | the resource removed, the entry left | `EXC-0001 is stale ... Remove the exception`: 1 problem |
+
+What this does not show: the Checkov side was not tried on a real failure, because `dummy-env`
+passes every baseline check and breaking a module on purpose to get one is not worth it. It is
+covered by `exceptions-selftest.ps1` only. The same cases were not run in CI either.
