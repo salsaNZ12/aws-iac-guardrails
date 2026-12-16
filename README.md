@@ -61,7 +61,8 @@ docs/        SOP, policy-check playbook, tool comparison, ADRs
 
 After the first version: policy exceptions that expire (ADR-0007), module tests that need no AWS
 account (ADR-0008), and the comparison of static scanning against plan scanning
-([docs/tool-comparison.md](docs/tool-comparison.md)) are done. A small scorecard page is still planned.
+([docs/tool-comparison.md](docs/tool-comparison.md)) are done, and so is the [scorecard page](https://salsanz12.github.io/aws-iac-guardrails/), which CI builds from the
+repository's own files (ADR-0015).
 
 ## Tools
 
@@ -161,6 +162,7 @@ in [CHANGELOG.md](CHANGELOG.md).
 ## Documentation
 
 - [SOP](docs/sop.md): how to add a module, add a rule to the Checkov baseline, update CI dependencies and provider locks, and make a release.
+- [Scorecard page](https://salsanz12.github.io/aws-iac-guardrails/): which module passes which Checkov baseline check, the active policy exceptions and the locked provider versions, rebuilt from the repository's files on every merge to `main` and every Monday.
 - [Policy-check playbook](docs/playbook-policy-check.md): what to do when a check is red.
 - [Checkov vs Conftest](docs/tool-comparison.md): what each tool saw in this repository, measured.
 - [Measurements](docs/measurements.md): what `dummy-env` contains, and how long the checks take.
@@ -191,6 +193,7 @@ in [CHANGELOG.md](CHANGELOG.md).
   was committed and later deleted is not found (ADR-0011).
 - TFLint downloads its AWS plugin on each run, so the plugin is pinned by version in `.tflint.hcl`,
   not by digest, and the lint needs internet access (ADR-0012). `examples/violations` is not linted.
+- The scorecard page shows what the Checkov baseline and the repository's files say. It does not show the Owner tag rule (it needs Terraform and Docker) or test results, and its numbers can be a week old (ADR-0015).
 - AWS only. Multi-cloud is out of scope.
 - CI runs the same checks on every pull request, but nothing is applied and CI has no AWS access. The environments in `examples/` have their provider versions locked; the modules do not, on purpose, so a new provider release can still make the module checks fail on unchanged code (ADR-0013).
 - Not tested against real AWS yet.

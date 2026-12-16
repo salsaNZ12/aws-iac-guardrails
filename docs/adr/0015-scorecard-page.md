@@ -62,5 +62,10 @@ truth, and it must not show a number that nothing produced.
   real files of the repository. Its numbers match what the laptop runs showed (`dummy-env` 24 checks
   passed and 0 failed, every violation rejected, and the declared test counts equal the number of
   tests that passed). The page was looked at in a browser at desktop and phone width, light and dark.
-- **Not tried yet**, so verified only by the pull request and the first run on `main`: the script
-  on Windows, the `Build scorecard` job, the `Deploy scorecard` job, and the address of the page.
+- Tried since: the script on the maintainer's Windows laptop (Windows PowerShell 5.1) builds the page;
+  the `Build scorecard` job passed on the pull request and on `main`; the `Deploy scorecard` job
+  passed on `main`; and the maintainer opened the page at
+  https://salsanz12.github.io/aws-iac-guardrails/. Pages was switched on by hand beforehand, as
+  described in the consequences above.
+- **Not tried yet**: the Monday schedule, the manual run, and a Dependabot pull request for the two
+  Pages actions.

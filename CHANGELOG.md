@@ -9,6 +9,7 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - ADR-0015: the scorecard page, built from the repository's own files. `docs/sop.md` gets SOP-9.
 
 ### Changed
+- README: links the scorecard page, lists it under Documentation, and notes what it does not show. ADR-0015 records what was tried on the first run.
 - `.gitignore`: the `site/` folder, made by the scorecard script, is ignored.
 - ADR-0007: records a trial of the exception mechanism on a real plan (a valid, an expired and a stale entry).
 - `docs/sop.md`: SOP-8 step 4 says what `git log -1` shows after a merge.
