@@ -44,8 +44,12 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - ADR-0011: secret scanning with gitleaks, from a pinned image.
 - TFLint: `.tflint.hcl` (built-in `recommended` rules plus the AWS plugin v0.50.0) and `scripts/lint.ps1`, which runs TFLint v0.66.0 from a Docker image pinned by digest on every module and on `examples/dummy-env`. It runs as a `tflint` pre-commit hook on push and as the `TFLint` job in CI.
 - ADR-0012: linting with TFLint.
+- Provider lock files: the environments in `examples/` commit their `.terraform.lock.hcl`, with checksums for Windows, Linux and macOS. `scripts/lock-providers.ps1` creates and upgrades them, and `-Check` runs first in the `Terraform validate` job. Dependabot gets a `terraform` entry with a 14-day cooldown.
+- ADR-0013: provider versions are locked in the environments, not in the modules.
 
 ### Changed
+- `.gitignore`: lock files stay ignored in modules, and are tracked in `examples/`.
+- `docs/sop.md`: new SOP-7 (update the provider lock files), and SOP-1 and SOP-2 say where a lock file belongs. `docs/playbook-policy-check.md`, README, CONTRIBUTING and ADR-0006 describe the change.
 - `scripts/validate.ps1`: new `-Check` switch (fails on unformatted files instead of rewriting them), and tool errors are printed.
 - `scripts/policy-check.ps1`: finds the virtual environment's Python on Windows and on Linux.
 - `scripts/plan-check.ps1`: the Conftest image is pinned by digest.

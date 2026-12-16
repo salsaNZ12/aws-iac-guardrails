@@ -1,5 +1,5 @@
-# Keeps the pinned GitHub Actions (full commit SHAs), the pinned Python tools and the pinned
-# pre-commit hook revisions up to date.
+# Keeps the pinned GitHub Actions (full commit SHAs), the pinned Python tools, the provider lock
+# files and the pinned pre-commit hook revisions up to date.
 # Each update arrives as a pull request, so CI runs on it before anything is merged.
 version: 2
 updates:
@@ -13,6 +13,22 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: "chore(deps)"
+  # Provider versions in the locked environments (ADR-0013). Modules have no lock file.
+  # A release must be 14 days old before a pull request is opened (the two-week rule of SOP-3).
+  - package-ecosystem: terraform
+    directories:
+      - /examples/dummy-env
+      - /examples/violations/missing-owner-tag
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      terraform-providers:
+        patterns:
+          - "*"
     commit-message:
       prefix: "chore(deps)"
   - package-ecosystem: pre-commit

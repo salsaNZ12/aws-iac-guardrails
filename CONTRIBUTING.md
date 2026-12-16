@@ -83,6 +83,13 @@ reason next to them. If the script says the AWS plugin could not be downloaded, 
 problem, not a code problem: run it again. To skip the hook once, run `$env:SKIP = "tflint"`
 before `git push`. CI lints anyway.
 
+## If the provider lock check fails
+
+The `Check the provider lock files` step (in the Terraform validate job) fails when an environment
+in `examples/` has no `.terraform.lock.hcl`, or when a provider constraint changed and the file did
+not. Run `.\scripts\lock-providers.ps1` (add `-Upgrade` after a changed constraint) and commit the
+result. Modules have no lock file (ADR-0013). SOP-7 has the steps.
+
 ## What CI requires
 
 Three checks must be green before a merge: Terraform validate (which also runs the module tests and the generated-docs check),

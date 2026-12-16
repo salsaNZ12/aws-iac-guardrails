@@ -9,6 +9,8 @@ tfplan*
 crash.log
 crash.*.log
 **/.terraform.lock.hcl
+# ...except in the environments under examples/, which are locked (ADR-0013). Modules are not.
+!examples/**/.terraform.lock.hcl
 override.tf
 override.tf.json
 *_override.tf
