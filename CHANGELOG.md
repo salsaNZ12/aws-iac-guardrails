@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows Keep a Changelog.
 
 ## [Unreleased]
 
+### Changed
+- ADR-0007: records a trial of the exception mechanism on a real plan (a valid, an expired and a stale entry).
+- `docs/sop.md`: SOP-8 step 4 says what `git log -1` shows after a merge.
+
 ## [0.1.0] - 2026-12-16
 
 First release. Nothing in it has been applied to a real AWS account.
