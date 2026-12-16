@@ -37,3 +37,6 @@ Thumbs.db
 
 # Plans and their JSON, made by scripts/plan-check.ps1
 .plan/
+
+# The scorecard page, made by scripts/scorecard.py (ADR-0015)
+site/

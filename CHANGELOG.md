@@ -4,7 +4,12 @@ All notable changes are listed here. The format follows Keep a Changelog.
 
 ## [Unreleased]
 
+### Added
+- Scorecard page: `scripts/scorecard.py` runs the Checkov baseline on each module, on `examples/dummy-env` and on the violation examples, reads the exceptions and the provider lock files, and writes a static page (`site/index.html`, `site/scorecard.json`). `.github/workflows/scorecard.yml` builds it on every pull request and publishes it to GitHub Pages from `main` (also every Monday and on request). GitHub Pages must be switched on once (Settings, Pages, Source: GitHub Actions).
+- ADR-0015: the scorecard page, built from the repository's own files. `docs/sop.md` gets SOP-9.
+
 ### Changed
+- `.gitignore`: the `site/` folder, made by the scorecard script, is ignored.
 - ADR-0007: records a trial of the exception mechanism on a real plan (a valid, an expired and a stale entry).
 - `docs/sop.md`: SOP-8 step 4 says what `git log -1` shows after a merge.
 

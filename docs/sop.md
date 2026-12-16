@@ -248,6 +248,32 @@ request. Replace `X.Y.Z` with the new version.
    and run `terraform init -backend=false`. It must download the module. Do not run `apply`.
 7. Never move or delete a tag. If a release is wrong, fix it in a new patch version.
 
+## SOP-9: The scorecard page
+
+The page is built by `scripts/scorecard.py` and published by `.github/workflows/scorecard.yml`
+(ADR-0015). It needs no upkeep: it reads the files of the repository.
+
+**Switch Pages on, once.** On GitHub: Settings, Pages, Source: **GitHub Actions**. Until this is
+done, the `Deploy scorecard` job fails and the page does not exist. Nothing else in CI is affected.
+
+**Build it on the laptop** to see a change before the pull request (Checkov is in the virtual
+environment; Docker and Terraform are not needed):
+
+```
+.\.venv\Scripts\python scripts\scorecard.py --out site
+```
+
+Open `site\index.html` in a browser. The `site` folder is ignored by Git.
+
+**If the `Build scorecard` job fails on a pull request**, the generator could not read something:
+run the command above and read the error. A new check in `policies/checkov/baseline.yaml` needs a
+comment of the form `# description` after its id, because the page takes the description from it.
+
+**If the page is out of date**, run the workflow by hand: Actions, Scorecard, Run workflow, on
+`main`. It also runs every Monday.
+
+**Updating the two Pages actions** is a Dependabot pull request: handle it as SOP-3.
+
 ## Rules that apply to every change
 
 - No `*.tfstate`, `*.tfvars`, `.env` or access keys in Git, ever. A key that was pushed is revoked
