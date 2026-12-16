@@ -253,6 +253,8 @@ request. Replace `X.Y.Z` with the new version.
 The page is built by `scripts/scorecard.py` and published by `.github/workflows/scorecard.yml`
 (ADR-0015). It needs no upkeep: it reads the files of the repository.
 
+The page is at https://salsanz12.github.io/aws-iac-guardrails/.
+
 **Switch Pages on, once.** On GitHub: Settings, Pages, Source: **GitHub Actions**. Until this is
 done, the `Deploy scorecard` job fails and the page does not exist. Nothing else in CI is affected.
 
