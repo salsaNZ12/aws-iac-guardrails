@@ -96,6 +96,13 @@ Versions follow ADR-0014. A change that can break a user of a module (an input r
 a new required input, a changed default, a stricter validation) gets a changelog line that starts
 with **Breaking:**. SOP-8 has the steps to make a release.
 
+## The scorecard page
+
+`scripts/scorecard.py` builds a page from the repository's files (ADR-0015). A pull request builds it
+and publishes nothing; `main` publishes it. A new Checkov baseline check needs a `# description`
+comment after its id in `baseline.yaml`, because the page takes the description from there. SOP-9
+has the commands.
+
 ## What CI requires
 
 Three checks must be green before a merge: Terraform validate (which also runs the module tests and the generated-docs check),
