@@ -143,9 +143,24 @@ example in `examples/violations` must be rejected:
 Checkov runs from the virtual environment. Conftest runs from its official Docker image, because
 it has no package in winget. Terraform 1.17.2 was used while writing this.
 
+## Versions
+
+The repository has one version, a Git tag such as `v0.1.0` (ADR-0014). All modules are released
+together, and the changelog says what changed. Pin a module to a tag:
+
+```hcl
+module "bucket" {
+  source = "git::https://github.com/salsaNZ12/aws-iac-guardrails.git//modules/s3-bucket?ref=v0.1.0"
+  # inputs as in the module README
+}
+```
+
+`0.x` means the interface may still change. A change that can break a user is marked **Breaking:**
+in [CHANGELOG.md](CHANGELOG.md).
+
 ## Documentation
 
-- [SOP](docs/sop.md): how to add a module, add a rule to the Checkov baseline, and update CI dependencies and provider locks.
+- [SOP](docs/sop.md): how to add a module, add a rule to the Checkov baseline, update CI dependencies and provider locks, and make a release.
 - [Policy-check playbook](docs/playbook-policy-check.md): what to do when a check is red.
 - [Checkov vs Conftest](docs/tool-comparison.md): what each tool saw in this repository, measured.
 - [Measurements](docs/measurements.md): what `dummy-env` contains, and how long the checks take.

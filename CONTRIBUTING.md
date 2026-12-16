@@ -90,6 +90,12 @@ in `examples/` has no `.terraform.lock.hcl`, or when a provider constraint chang
 not. Run `.\scripts\lock-providers.ps1` (add `-Upgrade` after a changed constraint) and commit the
 result. Modules have no lock file (ADR-0013). SOP-7 has the steps.
 
+## Releases
+
+Versions follow ADR-0014. A change that can break a user of a module (an input removed or renamed,
+a new required input, a changed default, a stricter validation) gets a changelog line that starts
+with **Breaking:**. SOP-8 has the steps to make a release.
+
 ## What CI requires
 
 Three checks must be green before a merge: Terraform validate (which also runs the module tests and the generated-docs check),
