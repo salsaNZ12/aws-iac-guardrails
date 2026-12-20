@@ -135,8 +135,8 @@ jobs:
         shell: pwsh
         run: ./scripts/plan-check.ps1
 
-  # The same scripts, with OpenTofu instead of Terraform. It reports compatibility and is not a
-  # required check. See ADR-0016.
+  # The plan check, with OpenTofu instead of Terraform. It reports compatibility and is not a
+  # required check. See ADR-0016 for why the format, validate and module test scripts are not run.
   opentofu:
     name: OpenTofu compatibility
     runs-on: ubuntu-latest
@@ -165,14 +165,6 @@ jobs:
         run: |
           terraform version
           terraform version | head -n 1 | grep -q OpenTofu
-
-      - name: Format and validate every module
-        shell: pwsh
-        run: ./scripts/validate.ps1 -Check
-
-      - name: Test the modules
-        shell: pwsh
-        run: ./scripts/test-modules.ps1
 
       - name: Rego tests, then plan and check the Owner tag rule
         shell: pwsh
