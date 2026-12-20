@@ -107,4 +107,6 @@ has the commands.
 
 Three checks must be green before a merge: Terraform validate (which also runs the module tests and the generated-docs check),
 Checkov policy check, and Conftest plan check. Two more jobs run on every pull request: Secret scan (ADR-0011, gitleaks) and TFLint (ADR-0012).
-They block a merge once they are added to the required checks of the `protect-main` ruleset. Nothing in CI has AWS access, and nothing is applied.
+They block a merge once they are added to the required checks of the `protect-main` ruleset.
+A sixth job, OpenTofu compatibility (ADR-0016), runs the validate, test and plan scripts with OpenTofu; it reports and is not a required check.
+Nothing in CI has AWS access, and nothing is applied.

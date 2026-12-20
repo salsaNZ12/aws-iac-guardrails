@@ -7,6 +7,8 @@ All notable changes are listed here. The format follows Keep a Changelog.
 ### Added
 - Scorecard page: `scripts/scorecard.py` runs the Checkov baseline on each module, on `examples/dummy-env` and on the violation examples, reads the exceptions and the provider lock files, and writes a static page (`site/index.html`, `site/scorecard.json`). `.github/workflows/scorecard.yml` builds it on every pull request and publishes it to GitHub Pages from `main` (also every Monday and on request). GitHub Pages must be switched on once (Settings, Pages, Source: GitHub Actions).
 - ADR-0015: the scorecard page, built from the repository's own files. `docs/sop.md` gets SOP-9.
+- CI job `OpenTofu compatibility`: runs `validate.ps1 -Check`, `test-modules.ps1` and `plan-check.ps1` with OpenTofu 1.13.11 instead of Terraform, through a link named `terraform` that points at `tofu`. It is not a required check. `opentofu/setup-opentofu` v2.0.2 is pinned to its commit SHA.
+- ADR-0016: CI also runs the checks with OpenTofu. `docs/sop.md` gets SOP-10 (update the OpenTofu version).
 
 ### Changed
 - README: links the scorecard page, lists it under Documentation, and notes what it does not show. ADR-0015 records what was tried on the first run.

@@ -21,6 +21,7 @@ concurrency:
 
 env:
   TERRAFORM_VERSION: "1.17.2"
+  TOFU_VERSION: "1.13.11" # OpenTofu, for the compatibility job (ADR-0016)
 
 jobs:
   validate:
@@ -130,6 +131,49 @@ jobs:
           terraform_wrapper: false
 
       # Plans run offline with mock credentials (see ADR-0005). Docker is preinstalled on the runner.
+      - name: Rego tests, then plan and check the Owner tag rule
+        shell: pwsh
+        run: ./scripts/plan-check.ps1
+
+  # The same scripts, with OpenTofu instead of Terraform. It reports compatibility and is not a
+  # required check. See ADR-0016.
+  opentofu:
+    name: OpenTofu compatibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up OpenTofu
+        uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+
+      # The scripts call a command named terraform. A link with that name points at tofu and comes
+      # first on the PATH, so the scripts run unchanged. The check fails if it is not OpenTofu.
+      - name: Make "terraform" run OpenTofu
+        run: |
+          mkdir -p "$RUNNER_TEMP/shim"
+          ln -s "$(command -v tofu)" "$RUNNER_TEMP/shim/terraform"
+          echo "$RUNNER_TEMP/shim" >> "$GITHUB_PATH"
+
+      - name: Check that the tool is OpenTofu
+        run: |
+          terraform version
+          terraform version | head -n 1 | grep -q OpenTofu
+
+      - name: Format and validate every module
+        shell: pwsh
+        run: ./scripts/validate.ps1 -Check
+
+      - name: Test the modules
+        shell: pwsh
+        run: ./scripts/test-modules.ps1
+
       - name: Rego tests, then plan and check the Owner tag rule
         shell: pwsh
         run: ./scripts/plan-check.ps1
