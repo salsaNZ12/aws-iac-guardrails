@@ -276,6 +276,23 @@ comment of the form `# description` after its id, because the page takes the des
 
 **Updating the two Pages actions** is a Dependabot pull request: handle it as SOP-3.
 
+## SOP-10: Update the OpenTofu version
+
+The `OpenTofu compatibility` job (ADR-0016) installs the version in `TOFU_VERSION` at the top of
+`.github/workflows/ci.yml`. Dependabot updates the action that installs it, but not this version, so it
+is changed by hand, when a new release is wanted.
+
+1. Pick a release that is at least two weeks old (SOP-3). List the tags and find the highest version
+   yourself, because Git sorts them as text:
+
+   ```
+   git ls-remote --tags --refs https://github.com/opentofu/opentofu | ForEach-Object { ($_ -split "`t")[1] -replace 'refs/tags/','' } | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' } | Sort-Object { [version]$_.TrimStart('v') } | Select-Object -Last 5
+   ```
+2. Put the version, without the `v`, in `TOFU_VERSION`, and say in the pull request why.
+3. The job must be green. A new release can change a message or a format that a script reads. If it
+   fails, the log says which: fix the script, or stay on the old version and write down why.
+4. Open the pull request as in SOP-1, steps 8 and 9, and add a line to `CHANGELOG.md`.
+
 ## Rules that apply to every change
 
 - No `*.tfstate`, `*.tfvars`, `.env` or access keys in Git, ever. A key that was pushed is revoked
