@@ -68,9 +68,9 @@ against both tools. Until then these two scripts are Terraform only.
 
 ## Not covered
 
-- The reduced job (plan check only) has not run yet; the pull request's own run is its test. The place
-  where this was written has no Terraform and no OpenTofu. Unverified: that the plan JSON is read the
-  same way by the Conftest rule, and how `tofu init` treats the committed lock files in the examples.
+- The reduced job (plan check only) was green in the pull request's own run (PR #24, commit ce902b5).
+  That run is the only test of it. It was not run on a laptop, and no log was read line by line for
+  how `tofu init` treated the committed lock files in the examples.
 - Not known: whether other module tests, or other files, hold more things OpenTofu rejects. Only
   `ecs-service` was reached before the first run stopped.
 - `terraform-docs`, TFLint, Checkov and Conftest do not depend on the tool and are not repeated.

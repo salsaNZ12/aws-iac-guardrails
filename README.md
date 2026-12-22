@@ -163,6 +163,7 @@ in [CHANGELOG.md](CHANGELOG.md).
 
 - [SOP](docs/sop.md): how to add a module, add a rule to the Checkov baseline, update CI dependencies and provider locks, and make a release.
 - [Scorecard page](https://salsanz12.github.io/aws-iac-guardrails/): which module passes which Checkov baseline check, the active policy exceptions and the locked provider versions, rebuilt from the repository's files on every merge to `main` and every Monday.
+- [CIS mapping](docs/cis-mapping.md): which CIS AWS Foundations Benchmark recommendation each baseline check relates to, and what the baseline does not reach. Informational, not a compliance claim (ADR-0017).
 - [Policy-check playbook](docs/playbook-policy-check.md): what to do when a check is red.
 - [Checkov vs Conftest](docs/tool-comparison.md): what each tool saw in this repository, measured.
 - [Measurements](docs/measurements.md): what `dummy-env` contains, and how long the checks take.

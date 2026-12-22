@@ -88,6 +88,9 @@ but not enforced (ADR-0004).
 2. **Add the check ID** to `policies/checkov/baseline.yaml`, under a fitting group, with a short
    comment saying what it enforces.
 
+   Add a line for the new check to `docs/cis-mapping.md`, with the CIS recommendation it relates to
+   (ADR-0017), or "none" if there is no such recommendation.
+
 3. **Run `.\scripts\policy-check.ps1`.** `dummy-env` must still pass. If it fails, fix the module or
    the example. Do not take the new check out of the baseline to make it pass.
 
