@@ -10,6 +10,7 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - CI job `OpenTofu compatibility`: runs `plan-check.ps1` (Rego tests, then plan and the Owner tag rule) with OpenTofu 1.13.11 instead of Terraform, through a link named `terraform` that points at `tofu`. It is not a required check. The first run showed that OpenTofu 1.13.11 rejects `override_during` in the `ecs-service` test, so `validate.ps1` and `test-modules.ps1` are not run with it (ADR-0016). `opentofu/setup-opentofu` v2.0.2 is pinned to its commit SHA.
 - ADR-0016: CI also runs the checks with OpenTofu. `docs/sop.md` gets SOP-10 (update the OpenTofu version).
 - `docs/cis-mapping.md`: a hand-written, informational table from the baseline checks to CIS AWS Foundations Benchmark v5.0.0 recommendations, with what is not covered. ADR-0017. SOP-2 gets a step to keep it current.
+- ADR-0018: why the modules are not published on the Terraform Registry and why there is no documentation site, with what would change that.
 
 ### Changed
 - README: links the scorecard page, lists it under Documentation, and notes what it does not show. ADR-0015 records what was tried on the first run.
