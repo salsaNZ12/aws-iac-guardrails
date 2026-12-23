@@ -109,4 +109,5 @@ Three checks must be green before a merge: Terraform validate (which also runs t
 Checkov policy check, and Conftest plan check. Two more jobs run on every pull request: Secret scan (ADR-0011, gitleaks) and TFLint (ADR-0012).
 They block a merge once they are added to the required checks of the `protect-main` ruleset.
 A sixth job, OpenTofu compatibility (ADR-0016), runs the plan check with OpenTofu; it reports and is not a required check.
+A separate workflow, Infracost (ADR-0019), comments with the monthly cost change when a pull request changes a module or an example. It is off until the repository variable `INFRACOST_ENABLED` is set (SOP-11) and is not a required check.
 Nothing in CI has AWS access, and nothing is applied.
