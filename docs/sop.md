@@ -296,6 +296,23 @@ is changed by hand, when a new release is wanted.
    fails, the log says which: fix the script, or stay on the old version and write down why.
 4. Open the pull request as in SOP-1, steps 8 and 9, and add a line to `CHANGELOG.md`.
 
+## SOP-11: Switch on the Infracost cost comment
+
+The workflow `.github/workflows/infracost.yml` (ADR-0019) is skipped until both of these exist. It needs
+no AWS access.
+
+1. Sign up for a free Infracost account (no credit card) and create a token for the CLI, as the
+   page https://www.infracost.io/docs/integrations/github_actions/ describes. Keep the token secret.
+2. In the repository: Settings, Secrets and variables, Actions, tab Secrets, New repository secret.
+   Name `INFRACOST_API_KEY`, value the token.
+3. Same page, tab Variables, New repository variable. Name `INFRACOST_ENABLED`, value `true`.
+4. Open a pull request that changes a file in `modules/` or `examples/`. The `Cost estimate` job runs
+   and posts a comment. If it fails, read the log; do not make it a required check.
+5. To switch it off, set `INFRACOST_ENABLED` to anything else, or delete the variable. To rotate the
+   token, create a new one at Infracost, replace the secret and revoke the old one.
+
+Updating the action is a Dependabot pull request: handle it as SOP-3.
+
 ## Rules that apply to every change
 
 - No `*.tfstate`, `*.tfvars`, `.env` or access keys in Git, ever. A key that was pushed is revoked

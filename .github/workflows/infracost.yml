@@ -1,0 +1,63 @@
+# Posts the monthly cost change of a pull request as a comment (Infracost). See ADR-0019.
+# It reads the Terraform files and asks Infracost's price list for the prices. No AWS access, no
+# plan, nothing is applied. It is not a required check.
+#
+# It only runs when the repository variable INFRACOST_ENABLED is "true" and the secret
+# INFRACOST_API_KEY exists (SOP-11). Without them the job is skipped, so a fresh clone or a fork
+# is not broken by it. Pull requests from Dependabot and from forks are skipped, because they do
+# not get the secret.
+#
+# Actions are pinned to a full commit SHA, with the version in a comment, as in ci.yml (ADR-0006).
+
+name: Infracost
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    paths:
+      - "modules/**"
+      - "examples/**"
+      - ".github/workflows/infracost.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infracost-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  cost:
+    name: Cost estimate
+    if: >-
+      vars.INFRACOST_ENABLED == 'true'
+      && github.actor != 'dependabot[bot]'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # A closed pull request is not compared. The action only marks it as merged or closed.
+      - name: Check out the pull request
+        if: github.event.action != 'closed'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: head
+          persist-credentials: false
+
+      - name: Check out the base branch
+        if: github.event.action != 'closed'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          path: base
+          persist-credentials: false
+
+      - name: Compare the cost and comment on the pull request
+        uses: infracost/actions/diff@57439dfedd082925ec2ea437469312b772518f17 # v5.0.2
+        with:
+          api-key: ${{ secrets.INFRACOST_API_KEY }}
+          base-path: base
+          head-path: head
