@@ -48,10 +48,27 @@ hands out credentials that last minutes.
 - The action `aws-actions/configure-aws-credentials` is pinned like the other actions, and Dependabot
   updates it.
 
+## What the first runs showed
+
+- Run 1 (before the secret existed): step 1 printed the claims, and the two AWS steps were skipped, as
+  designed. The `sub` was in the newer format, with IDs after an `@`
+  (`repo:<owner>@<owner id>/<repo>@<repo id>:ref:refs/heads/main`). The older format would not have matched.
+- Run 2 (after the role and the secret existed, from `main`): the job succeeded. `Assume the AWS role`
+  printed `Assuming role with OIDC` and `Authenticated as assumedRoleId <id>:github-oidc-check`. The id is the
+  role id of the role that was created, so that role was the one assumed.
+- The last step (`aws sts get-caller-identity`) printed only `***`. GitHub masked the whole line, not just
+  the account number, so the log does not show the role's ARN. The role name is visible in the step before.
+- `curl`, `jq` and `python3` were all present on the runner, because step 1 uses them and it worked.
+- The role had no attached and no inline policy (`list-attached-role-policies` and `list-role-policies`
+  both returned empty lists) when it was used.
+- The identity provider already existed in the account (created earlier the same day from the console), with
+  the audience `sts.amazonaws.com`. It was reused. The role was created with the AWS CLI in CloudShell, with
+  the trust policy of SOP-12, not in the console.
+
 ## Not covered
 
-- The workflow has not run yet. It can only run after it is on `main`. Unverified: that the first step
-  prints the claims, which `sub` this repository uses (the older or the newer format), that the role can
-  be assumed with the trust policy of SOP-12, and what the last step prints.
-- Whether the AWS console asks for a thumbprint when the identity provider is created. Not checked.
-- The runner is assumed to have `curl`, `jq` and `python3`, as GitHub's Ubuntu image does. Not checked here.
+- Only `main` was tried. That a run from another branch or from a pull request is refused was not tried.
+- Whether the AWS console asks for a thumbprint when the identity provider is created. Not checked: the
+  provider in this account was already there.
+- Nothing was applied, and the role was never given a permission, so nothing shows what a role with
+  permissions could do.
