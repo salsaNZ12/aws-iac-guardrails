@@ -196,7 +196,7 @@ in [CHANGELOG.md](CHANGELOG.md).
   not by digest, and the lint needs internet access (ADR-0012). `examples/violations` is not linted.
 - The scorecard page shows what the Checkov baseline and the repository's files say. It does not show the Owner tag rule (it needs Terraform and Docker) or test results, and its numbers can be a week old (ADR-0015).
 - AWS only. Multi-cloud is out of scope.
-- CI runs the same checks on every pull request, but nothing is applied and CI has no AWS access. The environments in `examples/` have their provider versions locked; the modules do not, on purpose, so a new provider release can still make the module checks fail on unchanged code (ADR-0013).
+- CI runs the same checks on every pull request, but nothing is applied and the pull request checks have no AWS access. A workflow that is started by hand can sign in to AWS with a role that has no permissions, to show that OIDC works without a stored key (ADR-0020). The environments in `examples/` have their provider versions locked; the modules do not, on purpose, so a new provider release can still make the module checks fail on unchanged code (ADR-0013).
 - Not tested against real AWS yet.
 
 ## License

@@ -12,6 +12,7 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - `docs/cis-mapping.md`: a hand-written, informational table from the baseline checks to CIS AWS Foundations Benchmark v5.0.0 recommendations, with what is not covered. ADR-0017. SOP-2 gets a step to keep it current.
 - ADR-0018: why the modules are not published on the Terraform Registry and why there is no documentation site, with what would change that.
 - Workflow `.github/workflows/infracost.yml`: a pull request comment with the monthly cost change (Infracost, `infracost/actions/diff` v5.0.2 pinned to its commit SHA). Skipped unless the variable `INFRACOST_ENABLED` is `true` and the secret `INFRACOST_API_KEY` exists; not a required check; no AWS access. ADR-0019. `docs/sop.md` gets SOP-11.
+- Workflow `.github/workflows/aws-oidc-check.yml`: a manual check that GitHub can sign in to AWS with OIDC and no stored key. It prints the claims of the OIDC token, and, when the secret `AWS_OIDC_ROLE_ARN` exists, assumes a role that has no permissions and prints its name. `aws-actions/configure-aws-credentials` v6.3.2 is pinned to its commit SHA. ADR-0020 (amends ADR-0006). `docs/sop.md` gets SOP-12.
 
 ### Changed
 - README: links the scorecard page, lists it under Documentation, and notes what it does not show. ADR-0015 records what was tried on the first run.

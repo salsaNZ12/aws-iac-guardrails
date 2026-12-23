@@ -1,0 +1,63 @@
+# A manual check that GitHub can sign in to AWS without a stored key (OIDC). See ADR-0020.
+# It starts only on request (Actions, AWS OIDC check, Run workflow) and only from main.
+#
+# Step 1 prints the claims of the OIDC token that GitHub issues for this run (no AWS needed). The
+# "sub" claim is what the trust policy of the AWS role must match (SOP-12).
+# Step 2 runs only when the secret AWS_OIDC_ROLE_ARN exists. It assumes that role and prints the
+# role's name. The role has no permission policy, so it can do nothing in the account.
+#
+# Nothing is applied, and no other workflow has AWS access. The action is pinned to a full commit
+# SHA, with the version in a comment, as in ci.yml (ADR-0006).
+
+name: AWS OIDC check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aws-oidc-check
+  cancel-in-progress: false
+
+jobs:
+  oidc:
+    name: AWS OIDC check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ROLE_ARN: ${{ secrets.AWS_OIDC_ROLE_ARN }}
+    steps:
+      - name: Show the claims of the OIDC token
+        shell: bash
+        run: |
+          set -euo pipefail
+          token="$(curl -sS --fail -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" | jq -r .value)"
+          echo "::add-mask::${token}"
+          printf '%s' "${token}" | python3 -c '
+          import base64, json, sys
+          part = sys.stdin.read().split(".")[1]
+          part += "=" * (-len(part) % 4)
+          claims = json.loads(base64.urlsafe_b64decode(part))
+          keys = ["iss", "aud", "sub", "repository", "repository_id", "repository_owner_id", "ref", "event_name", "job_workflow_ref"]
+          print(json.dumps({k: claims.get(k) for k in keys}, indent=2))
+          '
+
+      - name: Assume the AWS role
+        if: env.ROLE_ARN != ''
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ secrets.AWS_OIDC_ROLE_ARN }}
+          aws-region: us-east-1
+          role-session-name: github-oidc-check
+          role-duration-seconds: 900
+          mask-aws-account-id: true
+
+      - name: Show who the workflow is in AWS
+        if: env.ROLE_ARN != ''
+        run: aws sts get-caller-identity --query Arn --output text
