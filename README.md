@@ -5,8 +5,10 @@
 A small library of reusable Terraform modules for AWS, plus policy-as-code guardrails that check a
 configuration **before** it is applied.
 
-> **Status: early.** The scaffold and the five modules (network, security-group, rds-postgres, s3-bucket,
-> ecs-service) exist, with a Checkov baseline, a Conftest rule for the Owner tag, and CI that runs them on every pull request. The roadmap boxes below are checked only when the work exists and has been run.
+> **Status: first version done, never applied.** The five modules (network, security-group, rds-postgres,
+> s3-bucket, ecs-service) exist, with a Checkov baseline, a Conftest rule for the Owner tag, module tests,
+> and CI that runs them on every pull request. None of it has been applied to a real AWS account. The roadmap
+> boxes below are checked only when the work exists and has been run.
 
 ## Why this exists
 
@@ -40,7 +42,7 @@ Planned checks (examples for the first version):
 - An RDS instance must be encrypted.
 - Every resource must carry an `Owner` tag.
 
-## Planned layout
+## Layout
 
 ```
 modules/     reusable Terraform modules (network, security-group, rds-postgres, s3-bucket, ecs-service)
@@ -61,19 +63,28 @@ docs/        SOP, policy-check playbook, tool comparison, ADRs
 
 After the first version: policy exceptions that expire (ADR-0007), module tests that need no AWS
 account (ADR-0008), and the comparison of static scanning against plan scanning
-([docs/tool-comparison.md](docs/tool-comparison.md)) are done, and so is the [scorecard page](https://salsanz12.github.io/aws-iac-guardrails/), which CI builds from the
-repository's own files (ADR-0015).
+([docs/tool-comparison.md](docs/tool-comparison.md)) are done, and so are:
+
+- the [scorecard page](https://salsanz12.github.io/aws-iac-guardrails/), which CI builds from the
+  repository's own files (ADR-0015);
+- a CI job that runs the plan check with OpenTofu (ADR-0016);
+- a mapping from the baseline checks to the CIS AWS Foundations Benchmark (ADR-0017);
+- a pull request comment with the monthly cost change, from Infracost (ADR-0019);
+- a manual check that GitHub can sign in to AWS without a stored key (ADR-0020).
+
+Decided against: publishing the modules on the Terraform Registry and a documentation site (ADR-0018).
 
 ## Tools
 
 | Purpose | Tool |
 |---|---|
-| Infrastructure as code | Terraform (OpenTofu compatibility is a later question, see ADR-0001) |
+| Infrastructure as code | Terraform. CI also runs the plan check with OpenTofu, as a check that is not required (ADR-0016) |
 | Policy check on `.tf` files | [Checkov](https://www.checkov.io/) |
 | Policy check on the plan | [Conftest](https://www.conftest.dev/) (Open Policy Agent, Rego) |
 | Secret scan | [gitleaks](https://github.com/gitleaks/gitleaks), from its Docker image (ADR-0011) |
 | Provider versions | `.terraform.lock.hcl` in each environment under `examples/`, made by `scripts/lock-providers.ps1` (ADR-0013) |
 | Lint | [TFLint](https://github.com/terraform-linters/tflint) with the AWS rule set, from its Docker image (ADR-0012) |
+| Cost estimate | [Infracost](https://www.infracost.io/), a comment on pull requests, optional (ADR-0019) |
 
 Everything is open source. The reasons and the alternatives are in
 [ADR-0001](docs/adr/0001-tool-choices.md).
@@ -163,6 +174,7 @@ in [CHANGELOG.md](CHANGELOG.md).
 
 - [SOP](docs/sop.md): how to add a module, add a rule to the Checkov baseline, update CI dependencies and provider locks, and make a release.
 - [Scorecard page](https://salsanz12.github.io/aws-iac-guardrails/): which module passes which Checkov baseline check, the active policy exceptions and the locked provider versions, rebuilt from the repository's files on every merge to `main` and every Monday.
+- [Decisions (ADRs)](docs/adr): why each tool and rule was chosen, with the alternatives, ADR-0001 to ADR-0020.
 - [CIS mapping](docs/cis-mapping.md): which CIS AWS Foundations Benchmark recommendation each baseline check relates to, and what the baseline does not reach. Informational, not a compliance claim (ADR-0017).
 - [Policy-check playbook](docs/playbook-policy-check.md): what to do when a check is red.
 - [Checkov vs Conftest](docs/tool-comparison.md): what each tool saw in this repository, measured.
@@ -178,6 +190,7 @@ in [CHANGELOG.md](CHANGELOG.md).
 - Running `terraform apply` creates real resources that are billed by the hour. Nothing in this
   repository applies anything yet. When that is added, the rule will be: apply, verify, destroy in
   the same session.
+- The Infracost comment on pull requests estimates cost from the code. It runs only when switched on, and needs a token from the Infracost account (SOP-11). It is an estimate, not a bill.
 - Never commit `*.tfstate`, `*.tfvars`, `.env` or any access key. The `.gitignore` blocks the usual
   files, but it does not replace care.
 
@@ -195,6 +208,9 @@ in [CHANGELOG.md](CHANGELOG.md).
 - TFLint downloads its AWS plugin on each run, so the plugin is pinned by version in `.tflint.hcl`,
   not by digest, and the lint needs internet access (ADR-0012). `examples/violations` is not linted.
 - The scorecard page shows what the Checkov baseline and the repository's files say. It does not show the Owner tag rule (it needs Terraform and Docker) or test results, and its numbers can be a week old (ADR-0015).
+- The Infracost comment is an estimate: on its first run 6 of the 35 resources it found had no price (subnets, a task definition and a VPC), and the token it needs expires and must be renewed (ADR-0019).
+- The OpenTofu job runs only the plan check. OpenTofu 1.13.11 rejects `override_during` in the `ecs-service` test, so the module tests are not run with it (ADR-0016).
+- The CIS mapping is informational. It is not a compliance claim (ADR-0017).
 - AWS only. Multi-cloud is out of scope.
 - CI runs the same checks on every pull request, but nothing is applied and the pull request checks have no AWS access. A workflow that is started by hand can sign in to AWS with a role that has no permissions, to show that OIDC works without a stored key (ADR-0020). The environments in `examples/` have their provider versions locked; the modules do not, on purpose, so a new provider release can still make the module checks fail on unchanged code (ADR-0013).
 - Not tested against real AWS yet.
