@@ -15,6 +15,7 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - Workflow `.github/workflows/aws-oidc-check.yml`: a manual check that GitHub can sign in to AWS with OIDC and no stored key. It prints the claims of the OIDC token, and, when the secret `AWS_OIDC_ROLE_ARN` exists, assumes a role that has no permissions and prints its name. `aws-actions/configure-aws-credentials` v6.3.2 is pinned to its commit SHA. ADR-0020 (amends ADR-0006). `docs/sop.md` gets SOP-12.
 
 ### Changed
+- ADR-0020 and SOP-12: record the first two real runs of the AWS OIDC check (the newer `sub` format, the role assumed, the last step masked as `***`) and what is still not covered.
 - README: links the scorecard page, lists it under Documentation, and notes what it does not show. ADR-0015 records what was tried on the first run.
 - `.gitignore`: the `site/` folder, made by the scorecard script, is ignored.
 - ADR-0007: records a trial of the exception mechanism on a real plan (a valid, an expired and a stale entry).

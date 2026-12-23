@@ -322,7 +322,8 @@ no charge. Nothing is created that is billed, and nothing is applied.
 1. **See the token's claims.** On GitHub: Actions, AWS OIDC check, Run workflow, branch `main`. Open the
    run. The step `Show the claims of the OIDC token` prints `sub`, `aud`, `repository_id` and more. Copy the
    value of `sub`: it is either `repo:salsaNZ12/aws-iac-guardrails:ref:refs/heads/main` or, for the newer
-   format, one that has IDs after an `@`. Use exactly what is printed.
+   format, one that has IDs after an `@` (this repository prints the newer format). Use exactly what is
+   printed.
 2. **Add the identity provider in AWS** (once per account). Console: IAM, Identity providers, Add provider,
    type OpenID Connect, provider URL `https://token.actions.githubusercontent.com`, audience
    `sts.amazonaws.com`. Do not use a user's access key for any of this.
@@ -341,8 +342,9 @@ no charge. Nothing is created that is billed, and nothing is applied.
    ```
 4. **Give GitHub the role.** Settings, Secrets and variables, Actions, Secrets, New repository secret. Name
    `AWS_OIDC_ROLE_ARN`, value the role's ARN (IAM, Roles, `github-oidc-check`, copy the ARN).
-5. **Run the workflow again.** The step `Assume the AWS role` runs, and the last step prints the name of the
-   role, like `arn:aws:sts::***:assumed-role/github-oidc-check/github-oidc-check`.
+5. **Run the workflow again.** The step `Assume the AWS role` runs and prints
+   `Authenticated as assumedRoleId <id>:github-oidc-check`. The last step may print only `***`, because
+   GitHub can mask the whole line; the role name in the step before is the proof.
 6. **Remove it when it is no longer wanted.** Delete the secret on GitHub, then delete the role and the
    identity provider in IAM. A role with no permissions is harmless, but there is no reason to keep one.
 
