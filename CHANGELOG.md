@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows Keep a Changelog.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-23
+
+No file under `modules/`, `examples/` or `policies/` changed since 0.1.0, so the modules behave as in 0.1.0. This release adds checks, workflows and documents around them. Nothing in it has been applied to a real AWS account.
+
 ### Added
 - Scorecard page: `scripts/scorecard.py` runs the Checkov baseline on each module, on `examples/dummy-env` and on the violation examples, reads the exceptions and the provider lock files, and writes a static page (`site/index.html`, `site/scorecard.json`). `.github/workflows/scorecard.yml` builds it on every pull request and publishes it to GitHub Pages from `main` (also every Monday and on request). GitHub Pages must be switched on once (Settings, Pages, Source: GitHub Actions).
 - ADR-0015: the scorecard page, built from the repository's own files. `docs/sop.md` gets SOP-9.
@@ -92,5 +96,6 @@ First release. Nothing in it has been applied to a real AWS account.
 - `.github/workflows/ci.yml`: the generic pre-commit step also skips `tflint`, because the new `TFLint` job runs it.
 - `docs/sop.md`: SOP-1 runs the lint, and a new SOP-6 says how to update the TFLint image and the AWS plugin.
 
-[Unreleased]: https://github.com/salsaNZ12/aws-iac-guardrails/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/salsaNZ12/aws-iac-guardrails/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/salsaNZ12/aws-iac-guardrails/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/salsaNZ12/aws-iac-guardrails/releases/tag/v0.1.0
