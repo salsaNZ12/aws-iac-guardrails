@@ -110,4 +110,4 @@ Checkov policy check, and Conftest plan check. Two more jobs run on every pull r
 They block a merge once they are added to the required checks of the `protect-main` ruleset.
 A sixth job, OpenTofu compatibility (ADR-0016), runs the plan check with OpenTofu; it reports and is not a required check.
 A separate workflow, Infracost (ADR-0019), comments with the monthly cost change when a pull request changes a module or an example. It is off until the repository variable `INFRACOST_ENABLED` is set (SOP-11) and is not a required check.
-Nothing in CI has AWS access, and nothing is applied.
+Nothing in the pull request checks has AWS access, and nothing is applied. One workflow that is started by hand, AWS OIDC check (ADR-0020), can sign in to AWS with a role that has no permissions; it is off until the secret `AWS_OIDC_ROLE_ARN` exists (SOP-12).

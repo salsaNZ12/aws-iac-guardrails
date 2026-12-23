@@ -313,6 +313,44 @@ no AWS access.
 
 Updating the action is a Dependabot pull request: handle it as SOP-3.
 
+## SOP-12: Try the AWS sign-in without a key (OIDC)
+
+The workflow `.github/workflows/aws-oidc-check.yml` (ADR-0020) proves that GitHub can sign in to AWS
+with no stored key. Everything here is free: an IAM identity provider, an IAM role and `sts` calls have
+no charge. Nothing is created that is billed, and nothing is applied.
+
+1. **See the token's claims.** On GitHub: Actions, AWS OIDC check, Run workflow, branch `main`. Open the
+   run. The step `Show the claims of the OIDC token` prints `sub`, `aud`, `repository_id` and more. Copy the
+   value of `sub`: it is either `repo:salsaNZ12/aws-iac-guardrails:ref:refs/heads/main` or, for the newer
+   format, one that has IDs after an `@`. Use exactly what is printed.
+2. **Add the identity provider in AWS** (once per account). Console: IAM, Identity providers, Add provider,
+   type OpenID Connect, provider URL `https://token.actions.githubusercontent.com`, audience
+   `sts.amazonaws.com`. Do not use a user's access key for any of this.
+3. **Create the role.** IAM, Roles, Create role, type Web identity, provider
+   `token.actions.githubusercontent.com`, audience `sts.amazonaws.com`. Add **no permission policy**. Name it
+   `github-oidc-check`. Then edit the trust policy so the `Condition` is exactly this, with the `sub` you
+   copied in step 1:
+
+   ```
+   "Condition": {
+     "StringEquals": {
+       "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+       "token.actions.githubusercontent.com:sub": "<the sub from step 1>"
+     }
+   }
+   ```
+4. **Give GitHub the role.** Settings, Secrets and variables, Actions, Secrets, New repository secret. Name
+   `AWS_OIDC_ROLE_ARN`, value the role's ARN (IAM, Roles, `github-oidc-check`, copy the ARN).
+5. **Run the workflow again.** The step `Assume the AWS role` runs, and the last step prints the name of the
+   role, like `arn:aws:sts::***:assumed-role/github-oidc-check/github-oidc-check`.
+6. **Remove it when it is no longer wanted.** Delete the secret on GitHub, then delete the role and the
+   identity provider in IAM. A role with no permissions is harmless, but there is no reason to keep one.
+
+If step 5 fails with "Not authorized to perform sts:AssumeRoleWithWebIdentity", the `sub` in the trust
+policy does not match the one printed in step 1. Compare them character by character.
+
+Updating the action is a Dependabot pull request: handle it as SOP-3.
+
 ## Rules that apply to every change
 
 - No `*.tfstate`, `*.tfvars`, `.env` or access keys in Git, ever. A key that was pushed is revoked
