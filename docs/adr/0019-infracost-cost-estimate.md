@@ -45,11 +45,29 @@ The project applies nothing and has no AWS access (ADR-0006), so the estimate mu
 - Estimates of usage-based items (data transfer, requests, storage growth) are missing or are
   defaults. The comment is an indication and not a bill.
 
+## What the first run showed
+
+The pull request that added the workflow was its own first test, with the variable and the secret set.
+
+- The `Cost estimate` job was green (30 seconds), and Infracost posted a comment on the pull request.
+  The token was accepted.
+- Infracost found the modules as separate projects. The comment names `modules-ecs-service`,
+  `modules-network`, `modules-rds-postgres` and `modules-s3-bucket`.
+- The comment said "5 projects have no cost estimate changes". This pull request changes no resource,
+  so there was nothing to compare. No table of dollar amounts was shown.
+- It said "35 cloud resources were detected": 23 estimated, 19 free, and 6 not supported yet (4 x
+  `aws_subnet`, 1 x `aws_ecs_task_definition`, 1 x `aws_vpc`). These are the numbers as printed.
+- The comment also listed "FinOps tags" findings for almost every resource, from an example tagging
+  policy that wants the tags `Service` and `Environment`. It says the policy is part of a 14 day trial
+  of a paid feature of Infracost Cloud. The tags do not match this repository's rule (the `Owner` tag,
+  ADR-0005), so these findings are noise here. The comment names the place to change it: the Infracost
+  dashboard, Governance, Tagging policies.
+
 ## Not covered
 
-- How Infracost chooses which folders are projects in this repository (the modules, `dummy-env`, the
-  violation examples), and whether it needs variables for the modules. Not known before the first run.
-  The pull request that adds this workflow is its first test, and this ADR is updated with the result.
-- Whether the comment appears and is correct. Not seen yet.
+- A cost difference was not seen. The first pull request that changes a module or an example will show
+  whether the comment then holds a table with amounts and whether they are plausible. This ADR is
+  updated when that happens.
+- What the comment looks like after the 14 day trial of the tagging policies ends.
 - Pinning the image by digest. The digest was not looked up, because the registry cannot be reached
   from where this was written.
