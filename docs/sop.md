@@ -353,6 +353,73 @@ policy does not match the one printed in step 1. Compare them character by chara
 
 Updating the action is a Dependabot pull request: handle it as SOP-3.
 
+## SOP-13: Apply a module without an hourly charge, then destroy it
+
+This is how the trial of ADR-0021 was done. It is by hand, from AWS CloudShell, and never from CI. Use it
+only for modules whose resources have no hourly or monthly charge (a VPC without a NAT gateway,
+subnets, route tables, a security group, an empty S3 bucket). Never use it for `rds-postgres`,
+`ecs-service` or a NAT gateway without reading the cost first (ADR-0019) and writing a new decision.
+
+1. **Before anything is created.** Check that a budget alert exists (Billing, Budgets), that the account
+   rules allow the trial (an AWS Organization can deny services or regions), and that no access key is
+   needed. Pick the region the account allows.
+2. **Open CloudShell in that region** (console, top right). Do not create a VPC environment for it.
+3. **Install Terraform with a checksum check.** Use the version the repository was written with:
+
+   ```
+   mkdir -p ~/bin && cd /tmp
+   curl -sSLO https://releases.hashicorp.com/terraform/X.Y.Z/terraform_X.Y.Z_linux_amd64.zip
+   curl -sSLO https://releases.hashicorp.com/terraform/X.Y.Z/terraform_X.Y.Z_SHA256SUMS
+   grep linux_amd64.zip terraform_X.Y.Z_SHA256SUMS | sha256sum -c -
+   unzip -o terraform_X.Y.Z_linux_amd64.zip -d ~/bin
+   export PATH=$HOME/bin:$PATH
+   ```
+
+   The line with `sha256sum` must print `OK`. Check first that `uname -m` prints `x86_64`.
+4. **Write a small configuration** in `~/trial` that calls the modules from a release tag, never from a
+   branch. Keep the provider files in `/tmp` (`export TF_DATA_DIR=/tmp/tfdata`) so the small home folder
+   keeps only the configuration and the state. Example (change the region, the zones and the owner):
+
+   ```
+   variable "suffix" { type = string }
+   provider "aws" { region = "REGION" }
+
+   module "network" {
+     source             = "git::https://github.com/salsaNZ12/aws-iac-guardrails.git//modules/network?ref=vX.Y.Z"
+     name               = "trial"
+     owner              = "trial-owner"
+     availability_zones = ["REGIONa", "REGIONb"]
+   }
+
+   module "bucket" {
+     source        = "git::https://github.com/salsaNZ12/aws-iac-guardrails.git//modules/s3-bucket?ref=vX.Y.Z"
+     bucket_name   = "aws-iac-guardrails-trial-${var.suffix}"
+     owner         = "trial-owner"
+     force_destroy = true
+   }
+   ```
+
+   Add the `terraform` block with the provider version of the examples, and `module.network.vpc_id` for
+   a security group. Then run `terraform init` and `terraform validate`.
+5. **Plan and read it.** Run `terraform plan -out=trial.tfplan -var "suffix=$RANDOM"`. Check the number of
+   resources, that there is no NAT gateway, Elastic IP, instance, database or load balancer, that every
+   resource has the `Owner` tag, and that nothing opens a port to `0.0.0.0/0`. Stop if anything differs.
+6. **Apply the saved plan:** `terraform apply "trial.tfplan"`. If AWS or an organization rule refuses a
+   step, stop and write down the error. Do not look for a way around the rule.
+7. **Verify from AWS, with read-only calls** (the `aws s3api get-*` and `aws ec2 describe-*` commands).
+   Compare each property the module promises (public access block, encryption, versioning, tags,
+   subnets, security group rules) with what AWS reports.
+8. **Destroy in the same session:** `terraform destroy -var "suffix=<the same value>"`. Read the line
+   `Plan: 0 to add, 0 to change, N to destroy` and check that N equals the number that was added. Only then
+   type `yes`.
+9. **Prove it is empty, from AWS and not from Terraform.** `aws s3api head-bucket` must answer 404, the
+   bucket list must not show the bucket, and the `describe` calls for the VPC, subnets, security groups,
+   internet gateways and route tables, filtered by the trial's `Owner` tag, must all return 0.
+10. **Clean up and record.** Delete `~/trial` and `~/bin` in CloudShell. Write what was and was not shown
+    in an ADR. Do not write an account number or a resource ID into the repository.
+11. **A day or two later,** look at Cost Explorer. Billing data lags, so the cost of the trial is not
+    known on the day.
+
 ## Rules that apply to every change
 
 - No `*.tfstate`, `*.tfvars`, `.env` or access keys in Git, ever. A key that was pushed is revoked

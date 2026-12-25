@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows Keep a Changelog.
 
 ## [Unreleased]
 
+### Added
+- ADR-0021: one apply and destroy of `network`, `security-group` and `s3-bucket` (from tag `v0.2.0`) on real AWS, from CloudShell, with what was checked and what was not. `docs/sop.md` gets SOP-13, the steps to repeat it.
+
+### Changed
+- README and CONTRIBUTING: the status, the cost and safety notes and the known limitations now say that three modules were applied once to real AWS and destroyed, and that `rds-postgres` and `ecs-service` were not.
+
 ## [0.2.0] - 2026-12-23
 
 No file under `modules/`, `examples/` or `policies/` changed since 0.1.0, so the modules behave as in 0.1.0. This release adds checks, workflows and documents around them. Nothing in it has been applied to a real AWS account.
