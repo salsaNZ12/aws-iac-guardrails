@@ -342,8 +342,9 @@ def render(d):
     out.append("<h2>What this page does not show</h2>")
     out.append('<p class="note">The Owner tag rule (Conftest) judges a Terraform plan, which needs Terraform and '
                "Docker, so it is not on this page: its result is the <code>Conftest plan check</code> job. Test "
-               "results, lint findings and the secret scan are CI jobs too. Nothing here has been applied to an "
-               "AWS account. This page reports; the CI jobs decide whether a change can merge.</p>")
+               "results, lint findings and the secret scan are CI jobs too. None of these results come from an "
+               "AWS account (the one trial on AWS is in ADR-0021). This page reports; the CI jobs decide whether "
+               "a change can merge.</p>")
     problems = []
     if env["failed"]:
         problems.append("dummy-env fails a baseline check")
