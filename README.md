@@ -5,10 +5,11 @@
 A small library of reusable Terraform modules for AWS, plus policy-as-code guardrails that check a
 configuration **before** it is applied.
 
-> **Status: first version done, never applied.** The five modules (network, security-group, rds-postgres,
-> s3-bucket, ecs-service) exist, with a Checkov baseline, a Conftest rule for the Owner tag, module tests,
-> and CI that runs them on every pull request. None of it has been applied to a real AWS account. The roadmap
-> boxes below are checked only when the work exists and has been run.
+> **Status: first version done, tried once on real AWS.** The five modules (network, security-group,
+> rds-postgres, s3-bucket, ecs-service) exist, with a Checkov baseline, a Conftest rule for the Owner tag,
+> module tests, and CI that runs them on every pull request. Three of them (network, security-group,
+> s3-bucket) were applied once to a real AWS account and destroyed again (ADR-0021). The other two never
+> were. The roadmap boxes below are checked only when the work exists and has been run.
 
 ## Why this exists
 
@@ -70,7 +71,8 @@ account (ADR-0008), and the comparison of static scanning against plan scanning
 - a CI job that runs the plan check with OpenTofu (ADR-0016);
 - a mapping from the baseline checks to the CIS AWS Foundations Benchmark (ADR-0017);
 - a pull request comment with the monthly cost change, from Infracost (ADR-0019);
-- a manual check that GitHub can sign in to AWS without a stored key (ADR-0020).
+- a manual check that GitHub can sign in to AWS without a stored key (ADR-0020);
+- one apply and destroy of three modules on real AWS, with the result checked from AWS itself (ADR-0021).
 
 Decided against: publishing the modules on the Terraform Registry and a documentation site (ADR-0018).
 
@@ -187,9 +189,10 @@ in [CHANGELOG.md](CHANGELOG.md).
 ## Cost and safety
 
 - Writing modules and running policy checks on `.tf` files needs no AWS account and costs nothing.
-- Running `terraform apply` creates real resources that are billed by the hour. Nothing in this
-  repository applies anything yet. When that is added, the rule will be: apply, verify, destroy in
-  the same session.
+- Running `terraform apply` creates real resources, and some are billed by the hour. Nothing in CI
+  applies anything. The one time modules were applied (ADR-0021, SOP-13) it was by hand, from AWS
+  CloudShell, with no access key, and followed this rule: apply, verify, destroy in the same session.
+  `rds-postgres`, `ecs-service` and any NAT gateway have an hourly charge and were not applied.
 - The Infracost comment on pull requests estimates cost from the code. It runs only when switched on, and needs a token from the Infracost account (SOP-11). It is an estimate, not a bill.
 - Never commit `*.tfstate`, `*.tfvars`, `.env` or any access key. The `.gitignore` blocks the usual
   files, but it does not replace care.
@@ -199,8 +202,9 @@ in [CHANGELOG.md](CHANGELOG.md).
 - The policy baseline is small on purpose (S3 not public, RDS encrypted and private, security group
   basics). Everything else Checkov knows is a backlog, not enforced.
 - The five modules are checked with `terraform validate`, the Checkov baseline, and the Conftest
-  rule on an offline plan of `examples/dummy-env`. They have not been planned or applied against a
-  real AWS account.
+  rule on an offline plan of `examples/dummy-env`. `network`, `security-group` and `s3-bucket` were
+  also applied once to a real AWS account and destroyed (ADR-0021). `rds-postgres` and `ecs-service`
+  have not been planned or applied against a real AWS account.
 - The module tests use a mocked AWS provider. They prove the module's own logic, not that AWS
   accepts the result. The IAM policy documents the modules build are not asserted (ADR-0008).
 - The secret scan reads the files as they are now. It does not search Git history, so a secret that
@@ -213,7 +217,8 @@ in [CHANGELOG.md](CHANGELOG.md).
 - The CIS mapping is informational. It is not a compliance claim (ADR-0017).
 - AWS only. Multi-cloud is out of scope.
 - CI runs the same checks on every pull request, but nothing is applied and the pull request checks have no AWS access. A workflow that is started by hand can sign in to AWS with a role that has no permissions, to show that OIDC works without a stored key (ADR-0020). The environments in `examples/` have their provider versions locked; the modules do not, on purpose, so a new provider release can still make the module checks fail on unchanged code (ADR-0013).
-- Not tested against real AWS yet.
+- Real AWS was tried once, for three modules, in one region (`ap-southeast-2`). Nothing was run over time
+  or under load, and `rds-postgres` and `ecs-service` are not tested there (ADR-0021).
 
 ## License
 
