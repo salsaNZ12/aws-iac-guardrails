@@ -11,6 +11,10 @@ configuration **before** it is applied.
 > s3-bucket) were applied once to a real AWS account and destroyed again (ADR-0021). The other two never
 > were. The roadmap boxes below are checked only when the work exists and has been run.
 
+[![The guardrails scorecard page](docs/images/scorecard.png)](https://salsanz12.github.io/aws-iac-guardrails/)
+
+*The scorecard page, which CI builds from the repository's own files. This is a screenshot of 2026-12-25; the live page is rebuilt on every merge.*
+
 ## Why this exists
 
 When infrastructure is built by hand or with one-off commands, every environment ends up a little

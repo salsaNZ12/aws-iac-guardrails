@@ -6,8 +6,10 @@ All notable changes are listed here. The format follows Keep a Changelog.
 
 ### Added
 - ADR-0021: one apply and destroy of `network`, `security-group` and `s3-bucket` (from tag `v0.2.0`) on real AWS, from CloudShell, with what was checked and what was not. `docs/sop.md` gets SOP-13, the steps to repeat it.
+- README: a screenshot of the scorecard page (`docs/images/scorecard.png`).
 
 ### Changed
+- Scorecard page: the closing note no longer says that nothing was applied to an AWS account. It says that none of the page's results come from an AWS account, and points to ADR-0021 for the one trial.
 - README and CONTRIBUTING: the status, the cost and safety notes and the known limitations now say that three modules were applied once to real AWS and destroyed, and that `rds-postgres` and `ecs-service` were not.
 
 ## [0.2.0] - 2026-12-23
